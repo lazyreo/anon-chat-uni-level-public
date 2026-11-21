@@ -2,6 +2,8 @@
 
 Anonymous school-level student chat bot built on **Pyrogram/Kurigram** with email verification (Resend), random matching, and an in-bot admin panel.
 
+Navigation is **button-first**: use inline keyboards for menu, profile, matching, chat, and admin. Commands: `/start` and `/admin` only.
+
 ## Features
 
 - School email verification (6-digit code, domain allowlist, resend cooldown, attempt limit)
