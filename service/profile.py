@@ -1,0 +1,31 @@
+from model.enums import UserState
+from repository import user_repository
+
+
+class ProfileService:
+    """Short student profile setup."""
+
+    async def save_nickname(self, user_id: int, nickname: str) -> None:
+        """Store nickname and advance flow."""
+        await user_repository.update_profile(user_id, nickname=nickname.strip()[:64])
+        await user_repository.set_state(user_id, UserState.editing_grade)
+
+    async def save_grade(self, user_id: int, grade: str) -> None:
+        """Store grade/year."""
+        await user_repository.update_profile(user_id, grade=grade.strip()[:32])
+        await user_repository.set_state(user_id, UserState.editing_interests)
+
+    async def save_interests(self, user_id: int, interests: str) -> None:
+        """Store interests and clear editing state."""
+        await user_repository.update_profile(user_id, interests=interests.strip()[:500])
+        await user_repository.set_state(user_id, UserState.none)
+
+    async def needs_profile(self, user_id: int) -> bool:
+        """True when verified but profile incomplete."""
+        user = await user_repository.get_user_by_user_id(user_id)
+        if not user or not user.verified:
+            return False
+        return not await user_repository.profile_complete(user_id)
+
+
+profile_service = ProfileService()

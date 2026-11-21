@@ -1,17 +1,20 @@
 import functools
+
 from pyrogram.client import Client
-from repository import admin_repository
+from pyrogram.types import CallbackQuery, Message
+
+from service import admin_panel_service
 
 
 def check_admin(func):
-    """Check if user is admin or not"""
+    """Allow OWNER_ID, ADMIN_IDS, or DB admin."""
 
     @functools.wraps(func)
-    async def wrapper(client: Client, message):
-        chat_id = getattr(message.from_user, "id", None)
-        is_admin = await admin_repository.get_admin_by_user_id(chat_id)
+    async def wrapper(client: Client, message: Message | CallbackQuery):
+        user = getattr(message, "from_user", None)
+        chat_id = user.id if user else None
 
-        if not is_admin:
+        if not chat_id or not await admin_panel_service.is_admin(chat_id):
             return await client.reply(
                 message, "You are not allowed to use this command."
             )
