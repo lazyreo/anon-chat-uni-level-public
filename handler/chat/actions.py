@@ -5,7 +5,7 @@ from pyrogram.types import CallbackQuery
 from model.enums import UserState
 from repository import chat_repository, user_repository
 from service import chat_relay_service, match_service
-from utils import keyboard_utils
+from utils import keyboard_utils, ui_copy
 
 
 @Client.on_callback_query(filters.regex("^chat_stop$"))
@@ -15,16 +15,20 @@ async def chat_stop(bot: Client, query: CallbackQuery):
     if not chat_id:
         return await query.answer("No active chat.", show_alert=True)
 
-    await query.answer("Chat ended.")
+    await query.answer("Chat ended")
     await bot.reply(
         query,
-        "Chat ended. Tap **Find a friend** when you want a new match.",
+        ui_copy.chat_ended_text(),
         reply_markup=keyboard_utils.main_menu(),
     )
     if partner_id:
         await bot.send_message(
             partner_id,
-            "Your partner ended the chat.",
+            (
+                "**Partner left**\n\n"
+                "Your chat ended.\n\n"
+                "> Open the main menu to match again."
+            ),
             reply_markup=keyboard_utils.main_menu(),
         )
 
@@ -39,15 +43,15 @@ async def chat_next(bot: Client, query: CallbackQuery):
     if ended_partner:
         await bot.send_message(
             ended_partner,
-            "Your partner skipped to someone new.",
+            ("**Partner skipped**\n\nThey moved to a new match."),
             reply_markup=keyboard_utils.main_menu(),
         )
 
     matched, new_chat_id, partner = await match_service.join_queue(user_id)
     if matched and partner:
         me = await user_repository.get_user_by_user_id(user_id)
-        await bot.send_message(
-            user_id,
+        await bot.reply(
+            query,
             match_service.match_intro_text(partner),
             reply_markup=keyboard_utils.chat_controls(),
         )
@@ -56,13 +60,13 @@ async def chat_next(bot: Client, query: CallbackQuery):
             match_service.match_intro_text(me),
             reply_markup=keyboard_utils.chat_controls(),
         )
-        await query.answer("New match!")
+        await query.answer("New match")
     else:
-        await query.answer("Searching…")
+        await query.answer("Searching")
         await bot.reply(
             query,
-            "Finding your next match…",
-            reply_markup=keyboard_utils.queue_cancel(),
+            ui_copy.searching_text(),
+            reply_markup=keyboard_utils.queue_searching(),
         )
 
 
@@ -76,15 +80,15 @@ async def chat_block(bot: Client, query: CallbackQuery):
     await chat_repository.add_block(user_id, partner_id)
     await match_service.end_chat_for_user(user_id)
     await match_service.end_chat_for_user(partner_id)
-    await query.answer("User blocked.")
+    await query.answer("Blocked")
     await bot.reply(
         query,
-        "Blocked. You will not be matched with this person again.",
+        ("**Blocked**\n\nYou will not match this person again."),
         reply_markup=keyboard_utils.main_menu(),
     )
     await bot.send_message(
         partner_id,
-        "Your partner left and blocked further contact.",
+        "**Chat closed**\n\nYour partner blocked further contact.",
         reply_markup=keyboard_utils.main_menu(),
     )
 
@@ -100,10 +104,11 @@ async def chat_report(bot: Client, query: CallbackQuery):
     await bot.reply(
         query,
         (
-            "Send a short **reason** for this report.\n\n"
-            "> Admins only see your account and chat metadata."
+            "**Report**\n\n"
+            "Send the reason in chat.\n\n"
+            "> Tap **Cancel report** to go back."
         ),
-        reply_markup=keyboard_utils.chat_controls(),
+        reply_markup=keyboard_utils.report_prompt(),
     )
 
 
@@ -119,30 +124,24 @@ async def chat_share_contact(bot: Client, query: CallbackQuery):
     )
     if not ready:
         await query.answer(
-            "Waiting for your partner to tap Share contact too.",
+            "Ask your partner to tap Share contact too.",
             show_alert=True,
         )
         return
 
-    await query.answer("Contacts shared!")
+    await query.answer("Contacts shared")
     if a_id and b_id:
         tg_a = await bot.get_users(a_id)
         tg_b = await bot.get_users(b_id)
-        un_a = f"@{tg_a.username}" if tg_a.username else f"User {a_id}"
-        un_b = f"@{tg_b.username}" if tg_b.username else f"User {b_id}"
+        un_a = f"@{tg_a.username}" if tg_a.username else f"id {a_id}"
+        un_b = f"@{tg_b.username}" if tg_b.username else f"id {b_id}"
         await bot.send_message(
             a_id,
-            (
-                "You both agreed to share contact.\n\n"
-                f"Partner: {un_b}"
-            ),
+            f"**Contact shared**\n\nPartner: {un_b}",
             reply_markup=keyboard_utils.chat_controls(),
         )
         await bot.send_message(
             b_id,
-            (
-                "You both agreed to share contact.\n\n"
-                f"Partner: {un_a}"
-            ),
+            f"**Contact shared**\n\nPartner: {un_a}",
             reply_markup=keyboard_utils.chat_controls(),
         )

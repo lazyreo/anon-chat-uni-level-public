@@ -19,6 +19,10 @@ class UserState(str, enum.Enum):
     editing_grade = "editing_grade"
     editing_interests = "editing_interests"
     reporting = "reporting"
+    admin_add_domain = "admin_add_domain"
+    admin_remove_domain = "admin_remove_domain"
+    admin_ban_email = "admin_ban_email"
+    admin_unban_email = "admin_unban_email"
 
 
 class ReportStatus(str, enum.Enum):

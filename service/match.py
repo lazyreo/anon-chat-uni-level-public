@@ -1,7 +1,7 @@
 from loguru import logger
 
 from repository import chat_repository, user_repository
-from utils import profile_utils
+from utils import profile_utils, ui_copy
 
 
 class MatchService:
@@ -46,9 +46,7 @@ class MatchService:
             await user_repository.set_active_chat(user_id, None)
             return None, None
 
-        partner_id = (
-            chat.user_b_id if chat.user_a_id == user_id else chat.user_a_id
-        )
+        partner_id = chat.user_b_id if chat.user_a_id == user_id else chat.user_a_id
         await chat_repository.end_chat(chat.id)
         await user_repository.set_active_chat(user_id, None)
         await user_repository.set_active_chat(partner_id, None)
@@ -69,11 +67,7 @@ class MatchService:
     def match_intro_text(self, partner) -> str:
         """Message shown when a match starts."""
         card = profile_utils.format_card(partner)
-        return (
-            "You are connected with a classmate.\n\n"
-            f"{card}\n\n"
-            "> Messages are anonymous. Use the buttons below to control the chat."
-        )
+        return ui_copy.matched_text(card)
 
 
 match_service = MatchService()

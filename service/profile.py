@@ -5,15 +5,25 @@ from repository import user_repository
 class ProfileService:
     """Short student profile setup."""
 
-    async def save_nickname(self, user_id: int, nickname: str) -> None:
-        """Store nickname and advance flow."""
+    async def save_nickname(
+        self, user_id: int, nickname: str, *, advance: bool = True
+    ) -> None:
+        """Store nickname; advance onboarding when advance is True."""
         await user_repository.update_profile(user_id, nickname=nickname.strip()[:64])
-        await user_repository.set_state(user_id, UserState.editing_grade)
+        if advance:
+            await user_repository.set_state(user_id, UserState.editing_grade)
+        else:
+            await user_repository.set_state(user_id, UserState.none)
 
-    async def save_grade(self, user_id: int, grade: str) -> None:
+    async def save_grade(
+        self, user_id: int, grade: str, *, advance: bool = True
+    ) -> None:
         """Store grade/year."""
         await user_repository.update_profile(user_id, grade=grade.strip()[:32])
-        await user_repository.set_state(user_id, UserState.editing_interests)
+        if advance:
+            await user_repository.set_state(user_id, UserState.editing_interests)
+        else:
+            await user_repository.set_state(user_id, UserState.none)
 
     async def save_interests(self, user_id: int, interests: str) -> None:
         """Store interests and clear editing state."""

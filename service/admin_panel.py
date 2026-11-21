@@ -25,24 +25,29 @@ class AdminPanelService:
         )
         return not paused
 
-    async def stats_text(self) -> str:
-        """Basic dashboard numbers."""
+    async def dashboard_text(self) -> str:
+        """Admin home with embedded stats."""
         total = await user_repository.get_users_count()
         verified = await user_repository.count_verified()
         active = await chat_repository.count_active_chats()
         matches_today = await chat_repository.count_matches_today()
         reports = await chat_repository.count_open_reports()
         paused = await bot_settings_repository.registrations_paused()
-        reg = "paused" if paused else "open"
+        reg = "Paused" if paused else "Open"
         return (
-            "**Admin stats**\n\n"
+            "**Admin dashboard**\n\n"
             f"Users: {total}\n"
             f"Verified: {verified}\n"
             f"Active chats: {active}\n"
             f"Matches today: {matches_today}\n"
             f"Open reports: {reports}\n"
-            f"Registrations: {reg}"
+            f"Registrations: {reg}\n\n"
+            "> Use the buttons below to manage the bot."
         )
+
+    async def stats_text(self) -> str:
+        """Alias kept for tests."""
+        return await self.dashboard_text()
 
     async def list_domains_text(self) -> str:
         """Formatted allowlist for admins."""
@@ -51,11 +56,12 @@ class AdminPanelService:
         domains = await school_domain_repository.list_domains()
         if not domains:
             return (
-                "No school domains configured yet.\n\n"
-                "> Use **Add domain** and send e.g. `school.edu`"
+                "**School domains**\n\n"
+                "No domains yet.\n\n"
+                "> Tap **Add domain** and enter e.g. `school.edu`"
             )
         lines = "\n".join(f"• `{d.domain}`" for d in domains)
-        return f"**Allowed domains**\n\n{lines}"
+        return f"**School domains**\n\n{lines}"
 
 
 admin_panel_service = AdminPanelService()

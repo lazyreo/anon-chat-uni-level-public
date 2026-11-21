@@ -118,7 +118,9 @@ class ChatRepository:
         return list(result.scalars().all())
 
     @with_session
-    async def resolve_report(self, report_id: int, session: AsyncSession = None) -> bool:
+    async def resolve_report(
+        self, report_id: int, session: AsyncSession = None
+    ) -> bool:
         """Mark a report resolved."""
         result = await session.execute(select(Report).where(Report.id == report_id))
         report = result.scalar_one_or_none()

@@ -15,7 +15,9 @@ class SchoolDomainRepository:
         return list(result.scalars().all())
 
     @with_session
-    async def add_domain(self, domain: str, session: AsyncSession = None) -> SchoolDomain:
+    async def add_domain(
+        self, domain: str, session: AsyncSession = None
+    ) -> SchoolDomain:
         """Add an allowed school domain."""
         row = SchoolDomain(domain=domain.lower())
         session.add(row)

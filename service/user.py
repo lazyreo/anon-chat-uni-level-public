@@ -6,9 +6,8 @@ from repository import user_repository
 
 async def set_commands(app: client.Client):
     COMMANDS = [
-        types.BotCommand("start", "Start the bot"),
-        types.BotCommand("help", "How this works"),
-        types.BotCommand("admin", "Admin panel"),
+        types.BotCommand("start", "Open the bot"),
+        types.BotCommand("admin", "Admin dashboard"),
     ]
     await app.set_bot_commands(COMMANDS, scope=types.BotCommandScopeAllPrivateChats())
 

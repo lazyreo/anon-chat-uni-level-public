@@ -13,12 +13,15 @@ from service import verification_service
 
 @pytest.mark.asyncio
 async def test_start_rejects_unknown_domain():
-    with patch(
-        "service.verification.bot_settings_repository.registrations_paused",
-        new=AsyncMock(return_value=False),
-    ), patch(
-        "service.verification.school_domain_repository.domain_exists",
-        new=AsyncMock(return_value=False),
+    with (
+        patch(
+            "service.verification.bot_settings_repository.registrations_paused",
+            new=AsyncMock(return_value=False),
+        ),
+        patch(
+            "service.verification.school_domain_repository.domain_exists",
+            new=AsyncMock(return_value=False),
+        ),
     ):
         with pytest.raises(DomainNotAllowedError):
             await verification_service.start_email_flow(1, "a@unknown.edu")
@@ -27,18 +30,23 @@ async def test_start_rejects_unknown_domain():
 @pytest.mark.asyncio
 async def test_start_rejects_email_already_linked():
     other = type("U", (), {"id": 99})()
-    with patch(
-        "service.verification.bot_settings_repository.registrations_paused",
-        new=AsyncMock(return_value=False),
-    ), patch(
-        "service.verification.school_domain_repository.domain_exists",
-        new=AsyncMock(return_value=True),
-    ), patch(
-        "service.verification.user_repository.get_user_by_email",
-        new=AsyncMock(return_value=other),
-    ), patch(
-        "service.verification.user_repository.get_user_by_user_id",
-        new=AsyncMock(return_value=type("U", (), {"id": 1, "banned": False})()),
+    with (
+        patch(
+            "service.verification.bot_settings_repository.registrations_paused",
+            new=AsyncMock(return_value=False),
+        ),
+        patch(
+            "service.verification.school_domain_repository.domain_exists",
+            new=AsyncMock(return_value=True),
+        ),
+        patch(
+            "service.verification.user_repository.get_user_by_email",
+            new=AsyncMock(return_value=other),
+        ),
+        patch(
+            "service.verification.user_repository.get_user_by_user_id",
+            new=AsyncMock(return_value=type("U", (), {"id": 1, "banned": False})()),
+        ),
     ):
         with pytest.raises(EmailAlreadyLinkedError):
             await verification_service.start_email_flow(1, "a@school.edu")
@@ -57,18 +65,23 @@ async def test_verify_code_success():
             "expires_at": datetime.utcnow() + timedelta(minutes=5),
         },
     )()
-    with patch(
-        "service.verification.verification_repository.get_active_for_user",
-        new=AsyncMock(return_value=row),
-    ), patch(
-        "service.verification.user_repository.get_user_by_email",
-        new=AsyncMock(return_value=None),
-    ), patch(
-        "service.verification.user_repository.mark_verified",
-        new=AsyncMock(),
-    ) as mark, patch(
-        "service.verification.verification_repository.delete_for_user",
-        new=AsyncMock(),
+    with (
+        patch(
+            "service.verification.verification_repository.get_active_for_user",
+            new=AsyncMock(return_value=row),
+        ),
+        patch(
+            "service.verification.user_repository.get_user_by_email",
+            new=AsyncMock(return_value=None),
+        ),
+        patch(
+            "service.verification.user_repository.mark_verified",
+            new=AsyncMock(),
+        ) as mark,
+        patch(
+            "service.verification.verification_repository.delete_for_user",
+            new=AsyncMock(),
+        ),
     ):
         email = await verification_service.verify_code(1, "123456")
         assert email == "a@school.edu"
@@ -88,12 +101,15 @@ async def test_verify_code_wrong():
             "expires_at": datetime.utcnow() + timedelta(minutes=5),
         },
     )()
-    with patch(
-        "service.verification.verification_repository.get_active_for_user",
-        new=AsyncMock(return_value=row),
-    ), patch(
-        "service.verification.verification_repository.increment_attempts",
-        new=AsyncMock(return_value=1),
+    with (
+        patch(
+            "service.verification.verification_repository.get_active_for_user",
+            new=AsyncMock(return_value=row),
+        ),
+        patch(
+            "service.verification.verification_repository.increment_attempts",
+            new=AsyncMock(return_value=1),
+        ),
     ):
         with pytest.raises(InvalidVerificationCodeError):
             await verification_service.verify_code(1, "000000")

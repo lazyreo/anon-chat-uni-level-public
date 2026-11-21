@@ -40,8 +40,8 @@ async def user(bot: Client, message: types.Message | types.CallbackQuery):
 👤 **User Details**
 
 ID: `{user.id}`
-Username: {f"@{tg_user.username}" if tg_user and tg_user.username else 'Not Available'}
-Banned: {'Yes' if user.banned else 'No'}
+Username: {f"@{tg_user.username}" if tg_user and tg_user.username else "Not Available"}
+Banned: {"Yes" if user.banned else "No"}
 """
 
     await func(

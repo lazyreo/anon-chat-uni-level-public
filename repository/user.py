@@ -29,9 +29,7 @@ class UserRepository:
 
     @with_session
     async def get_user_by_email(self, email: str, session: AsyncSession = None):
-        result = await session.execute(
-            select(User).where(User.email == email.lower())
-        )
+        result = await session.execute(select(User).where(User.email == email.lower()))
         return result.scalar_one_or_none()
 
     @with_session
@@ -80,9 +78,7 @@ class UserRepository:
 
     @with_session
     async def ban_by_email(self, email: str, session: AsyncSession = None) -> bool:
-        result = await session.execute(
-            select(User).where(User.email == email.lower())
-        )
+        result = await session.execute(select(User).where(User.email == email.lower()))
         user = result.scalar_one_or_none()
         if user:
             user.banned = True
@@ -100,9 +96,7 @@ class UserRepository:
 
     @with_session
     async def unban_by_email(self, email: str, session: AsyncSession = None) -> bool:
-        result = await session.execute(
-            select(User).where(User.email == email.lower())
-        )
+        result = await session.execute(select(User).where(User.email == email.lower()))
         user = result.scalar_one_or_none()
         if user:
             user.banned = False
@@ -151,11 +145,15 @@ class UserRepository:
         if interests is not None:
             values["interests"] = interests
         if values:
-            await session.execute(update(User).where(User.id == user_id).values(**values))
+            await session.execute(
+                update(User).where(User.id == user_id).values(**values)
+            )
             await session.commit()
 
     @with_session
-    async def profile_complete(self, user_id: int, session: AsyncSession = None) -> bool:
+    async def profile_complete(
+        self, user_id: int, session: AsyncSession = None
+    ) -> bool:
         user = await self.get_user_by_user_id(user_id, session=session)
         if not user:
             return False
@@ -209,7 +207,9 @@ class UserRepository:
         )
         candidates = list(result.scalars().all())
         for candidate in candidates:
-            if await chat_repository.are_blocked(user_id, candidate.id, session=session):
+            if await chat_repository.are_blocked(
+                user_id, candidate.id, session=session
+            ):
                 continue
             return candidate
         return None

@@ -4,7 +4,7 @@ from pyrogram.types import CallbackQuery
 
 from repository import user_repository
 from service import match_service
-from utils import keyboard_utils
+from utils import keyboard_utils, ui_copy
 
 
 @Client.on_callback_query(filters.regex("^match_find$"))
@@ -20,37 +20,30 @@ async def match_find(bot: Client, query: CallbackQuery):
     matched, chat_id, partner = await match_service.join_queue(user_id)
 
     if matched and partner:
-        intro_self = match_service.match_intro_text(partner)
         me = await user_repository.get_user_by_user_id(user_id)
+        intro_self = match_service.match_intro_text(partner)
         intro_partner = match_service.match_intro_text(me)
-        await bot.send_message(
-            user_id,
-            intro_self,
-            reply_markup=keyboard_utils.chat_controls(),
-        )
+        await bot.reply(query, intro_self, reply_markup=keyboard_utils.chat_controls())
         await bot.send_message(
             partner.id,
             intro_partner,
             reply_markup=keyboard_utils.chat_controls(),
         )
-        await query.answer("Matched!")
+        await query.answer("Matched")
+        return
+
+    if matched and chat_id:
+        await query.answer("Already in chat")
         await bot.reply(
             query,
-            "You are in a chat. Send a message to talk.",
+            "**In chat**\n\nSend a message to talk.",
             reply_markup=keyboard_utils.chat_controls(),
         )
         return
 
-    if matched and chat_id:
-        await query.answer("Already in a chat.")
-        return
-
-    await query.answer("Waiting for someone…")
+    await query.answer()
     await bot.reply(
         query,
-        (
-            "Looking for a classmate…\n\n"
-            "> Stay on this chat. You will be notified when someone joins."
-        ),
-        reply_markup=keyboard_utils.queue_cancel(),
+        ui_copy.searching_text(),
+        reply_markup=keyboard_utils.queue_searching(),
     )
