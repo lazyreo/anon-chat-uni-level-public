@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+File: on_startup.py
+Author: Maria Kevin
+Description: Brief description
+"""
+
+import pyrogram as pg
+from loguru import logger
+
+from app import Context, configs, init_db
+from service import add_admin, add_user, set_commands, log_service
+
+
+@pg.client.Client.on_start()
+async def on_start(client: pg.client.Client, *args, **kwargs):
+    logger.info("Starting bot...")
+    await init_db()
+    await add_admin(configs.OWNER_ID)
+
+    try:
+        client.owner = await client.get_users(configs.OWNER_ID)  # type: ignore
+        await add_user(client.owner)
+    except Exception as e:
+        logger.error(f"Make sure the owner start the bot first: {e}")
+
+    await set_commands(app=client)
+
+    logger.info(f"Bot started as {client.me.first_name} (ID: {client.me.id})")
+
+    Context.bot = client
+    await log_service.ensure_topics_exist(client)
