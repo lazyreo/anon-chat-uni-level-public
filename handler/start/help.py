@@ -15,7 +15,7 @@ async def help(bot: Client, message: Message | CallbackQuery):
         "🛑 **/stop** ends the current chat.\n\n"
         "> Chats are anonymous.\n"
         "> **📇 Share contact** only works if you both tap it.\n"
-        "> **🚪 Log out** is under **My profile**."
+        "> **🚪 Log out** is under **Profile**."
     )
     await bot.reply(
         message,

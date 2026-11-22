@@ -11,7 +11,7 @@ class KeyboardUtils:
             [
                 [InlineKeyboardButton("🔍 Find a friend", callback_data="match_find")],
                 [
-                    InlineKeyboardButton("👤 My profile", callback_data="profile_view"),
+                    InlineKeyboardButton("👤 Profile", callback_data="profile_view"),
                     InlineKeyboardButton("❓ Help", callback_data="help"),
                 ],
             ]
@@ -58,7 +58,7 @@ class KeyboardUtils:
             [
                 [InlineKeyboardButton("🔍 Find a friend", callback_data="match_find")],
                 [
-                    InlineKeyboardButton("👤 My profile", callback_data="profile_view"),
+                    InlineKeyboardButton("👤 Profile", callback_data="profile_view"),
                 ],
                 [InlineKeyboardButton("🏠 Home", callback_data="start")],
             ]
