@@ -23,6 +23,7 @@ Good (lower → higher, import inside function):
 # app/utils/quiz/format.py
 def format_score(user_id: int) -> str:
     from app.service import quiz as quiz_service
+
     score = quiz_service.get_score(user_id)
     return f"Score: {score}"
 ```
@@ -31,7 +32,10 @@ Forbidden (lower → higher, top-level import):
 
 ```python
 # app/utils/quiz/format.py
-from app.service import quiz as quiz_service  # wrong — util importing service at module level
+from app.service import (
+    quiz as quiz_service,
+)  # wrong — util importing service at module level
+
 
 def format_score(user_id: int) -> str:
     return f"Score: {quiz_service.get_score(user_id)}"
@@ -46,7 +50,7 @@ Use `logger.loguru` for all logging throughout the project.
 Imports should be kept clean and consistent. Prefer imports such as:
 
 ```python
-from  service import user_service
+from service import user_service
 
 user_service.create_user()
 ```
@@ -90,10 +94,7 @@ No fixed message template. Write whatever structure fits the moment. Style with 
 - To highlight something important, use a block quote (`>`), not heavy bold or a rigid title pattern.
 
 ```python
-text = (
-    "Order created.\n\n"
-    "> Your order is confirmed and is now being processed."
-)
+text = "Order created.\n\n> Your order is confirmed and is now being processed."
 
 await message.reply_text(text)
 ```
@@ -139,20 +140,26 @@ Good:
 class OrderRepository:
     async def get_by_id(self, order_id: int): ...
 
+
 order_repository = OrderRepository()
+
 
 # app/service/cart.py
 class CartService:
     async def add_item(self, user_id: int, product_id: int): ...
 
+
 cart_service = CartService()
+
 
 # app/utils/order.py
 class OrderUtils:
     @staticmethod
     def format_order_id(order_id: int) -> str: ...
 
+
 order_utils = OrderUtils()
+
 
 # app/handlers/order/view_orders.py
 async def view_orders(update, context): ...
@@ -162,7 +169,9 @@ Forbidden — bare functions in utils, services, or repositories:
 
 ```python
 # app/service/cart.py
-async def add_item(user_id: int, product_id: int): ...  # wrong — must be a class + singleton
+async def add_item(
+    user_id: int, product_id: int
+): ...  # wrong — must be a class + singleton
 ```
 
 Forbidden — class wrappers for handlers or routers:

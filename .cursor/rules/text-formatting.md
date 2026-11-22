@@ -37,10 +37,7 @@ Styles can nest, e.g. `**bold, --underline--**` or `**bold __italic --underline 
 To call out important lines, warnings, tips, or key values, use a **block quote** (`>`), not bold spam or a rigid title layout:
 
 ```python
-text = (
-    "Payment received.\n\n"
-    "> Order #1842 is confirmed and queued for shipping."
-)
+text = "Payment received.\n\n> Order #1842 is confirmed and queued for shipping."
 
 await message.reply_text(text)
 ```

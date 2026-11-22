@@ -4,9 +4,25 @@ from .admin import (
     get_or_create_admin,
     remove_admin,
 )
+from .admin_panel import (
+    AdminPanelService,
+    admin_panel_service,
+)
+from .chat_relay import (
+    ChatRelayService,
+    chat_relay_service,
+)
 from .log import (
     LogService,
     log_service,
+)
+from .match import (
+    MatchService,
+    match_service,
+)
+from .profile import (
+    ProfileService,
+    profile_service,
 )
 from .user import (
     add_user,
@@ -14,16 +30,30 @@ from .user import (
     send_start_message,
     set_commands,
 )
+from .verification import (
+    VerificationService,
+    verification_service,
+)
 
 __all__ = [
+    "AdminPanelService",
+    "ChatRelayService",
     "LogService",
+    "MatchService",
+    "ProfileService",
+    "VerificationService",
     "add_admin",
     "add_user",
+    "admin_panel_service",
+    "chat_relay_service",
     "get_admins",
     "get_or_create_admin",
     "get_user",
     "log_service",
+    "match_service",
+    "profile_service",
     "remove_admin",
     "send_start_message",
     "set_commands",
+    "verification_service",
 ]
