@@ -12,10 +12,10 @@ async def match_find(bot: Client, query: CallbackQuery):
     user_id = query.from_user.id
     user = await user_repository.get_user_by_user_id(user_id)
     if not user or not user.verified:
-        return await query.answer("Verify your email first.", show_alert=True)
+        return await query.answer("Verify your email first ✉️", show_alert=True)
 
     if not user.nickname or not user.grade or not user.interests:
-        return await query.answer("Complete your profile first.", show_alert=True)
+        return await query.answer("Complete your profile first 👤", show_alert=True)
 
     matched, chat_id, partner = await match_service.join_queue(user_id)
 
@@ -29,14 +29,18 @@ async def match_find(bot: Client, query: CallbackQuery):
             intro_partner,
             reply_markup=keyboard_utils.chat_controls(),
         )
-        await query.answer("Matched")
+        await query.answer("Matched ✨")
         return
 
     if matched and chat_id:
-        await query.answer("Already in chat")
+        await query.answer("Already in chat 💬")
         await bot.reply(
             query,
-            "**In chat**\n\nSend a message to talk.",
+            (
+                "💬 **In chat**\n\n"
+                "Send a message to talk.\n\n"
+                "> Controls are on the match message above."
+            ),
             reply_markup=keyboard_utils.chat_controls(),
         )
         return

@@ -8,6 +8,7 @@ from app import configs
 from app.exceptions import (
     DomainNotAllowedError,
     EmailAlreadyLinkedError,
+    EmailDeliveryError,
     InvalidVerificationCodeError,
     RegistrationPausedError,
     ResendCooldownError,
@@ -22,11 +23,28 @@ from repository import (
     user_repository,
     verification_repository,
 )
+from repository.verification import _seconds_since, _utc_now
+from model.enums import LogTopicEnum
 from utils import email_utils
 
 
 class VerificationService:
     """School email verification with Resend."""
+
+    async def _log_email_dispatch(
+        self, *, to_email: str, user_id: int, resend_id: str | None, code: str, action: str
+    ) -> None:
+        resend_part = f"`{resend_id}`" if resend_id else "_no id returned_"
+        text = (
+            f"**Verification email** ({action})\n"
+            f"User: `{user_id}`\n"
+            f"To: `{to_email}`\n"
+            f"From: `{configs.RESEND_FROM}`\n"
+            f"Resend id: {resend_part}"
+        )
+        from service.log import log_service
+
+        await log_service.send_log(LogTopicEnum.users, text)
 
     def _generate_code(self) -> str:
         """Return a random 6-digit code."""
@@ -54,13 +72,35 @@ class VerificationService:
             raise RegistrationPausedError()
 
         code = self._generate_code()
-        expires = datetime.utcnow() + timedelta(
+        expires = _utc_now() + timedelta(
             minutes=configs.VERIFICATION_CODE_EXPIRY_MINUTES
         )
+
+        try:
+            resend_id = await resend_client.send_verification_email(email, code)
+        except Exception:
+            logger.bind(user_id=user_id, email=email).exception("verification email failed")
+            raise EmailDeliveryError() from None
+
+        if resend_id is None:
+            raise EmailDeliveryError()
+
+        await self._log_email_dispatch(
+            to_email=email,
+            user_id=user_id,
+            resend_id=resend_id,
+            code=code,
+            action="initial",
+        )
+
         await verification_repository.create(user_id, email, code, expires)
         await user_repository.set_state(user_id, UserState.awaiting_code)
-        await resend_client.send_verification_email(email, code)
         return email
+
+    async def reset_email_entry(self, user_id: int) -> None:
+        """Clear a pending code and return the user to the email step."""
+        await verification_repository.delete_for_user(user_id)
+        await user_repository.set_state(user_id, UserState.awaiting_email)
 
     async def resend_code(self, user_id: int) -> None:
         """Resend the active code if cooldown allows."""
@@ -68,11 +108,27 @@ class VerificationService:
         if not row:
             raise VerificationExpiredError()
 
-        elapsed = (datetime.utcnow() - row.last_sent_at).total_seconds()
-        if elapsed < configs.VERIFICATION_RESEND_COOLDOWN_SECONDS:
-            raise ResendCooldownError()
+        elapsed = _seconds_since(row.last_sent_at)
+        cooldown = configs.VERIFICATION_RESEND_COOLDOWN_SECONDS
+        if elapsed < cooldown:
+            remaining = max(1, int(cooldown - elapsed))
+            raise ResendCooldownError(remaining)
 
-        await resend_client.send_verification_email(row.email, row.code)
+        try:
+            resend_id = await resend_client.send_verification_email(row.email, row.code)
+        except Exception:
+            logger.bind(user_id=user_id, email=row.email).exception(
+                "verification resend failed"
+            )
+            raise EmailDeliveryError() from None
+
+        await self._log_email_dispatch(
+            to_email=row.email,
+            user_id=user_id,
+            resend_id=resend_id,
+            code=row.code,
+            action="resend",
+        )
         await verification_repository.touch_sent(row.id)
 
     async def verify_code(self, user_id: int, code: str) -> str:
@@ -84,7 +140,7 @@ class VerificationService:
         if row.attempts >= configs.VERIFICATION_MAX_ATTEMPTS:
             raise VerificationAttemptsExceededError()
 
-        if row.expires_at < datetime.utcnow():
+        if row.expires_at < _utc_now():
             raise VerificationExpiredError()
 
         if code.strip() != row.code:

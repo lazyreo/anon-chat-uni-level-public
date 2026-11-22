@@ -15,7 +15,7 @@ async def admin_users(bot: Client, query: CallbackQuery):
     await bot.reply(
         query,
         (
-            "**Users & ban**\n\n"
+            "👥 **Users & ban**\n\n"
             "Ban or unban by verified school email.\n\n"
             "> Choose an action below."
         ),
@@ -31,7 +31,7 @@ async def admin_ban_prompt(bot: Client, query: CallbackQuery):
     await bot.reply(
         query,
         (
-            "**Ban user**\n\n"
+            "🚫 **Ban user**\n\n"
             "Send the student's verified email in chat.\n\n"
             "> They cannot rejoin with the same email."
         ),
@@ -47,7 +47,7 @@ async def admin_unban_prompt(bot: Client, query: CallbackQuery):
     await bot.reply(
         query,
         (
-            "**Unban user**\n\n"
+            "✅ **Unban user**\n\n"
             "Send the email to restore access.\n\n"
             "> Must match a previously verified address."
         ),

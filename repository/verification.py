@@ -1,10 +1,20 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import with_session
 from model import VerificationCode
+
+
+def _utc_now() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def _seconds_since(timestamp: datetime) -> float:
+    if timestamp.tzinfo is not None:
+        timestamp = timestamp.astimezone(timezone.utc).replace(tzinfo=None)
+    return max(0.0, (_utc_now() - timestamp).total_seconds())
 
 
 class VerificationRepository:
@@ -20,7 +30,7 @@ class VerificationRepository:
             .limit(1)
         )
         row = result.scalar_one_or_none()
-        if row and row.expires_at < datetime.utcnow():
+        if row and row.expires_at < _utc_now():
             return None
         return row
 
@@ -37,11 +47,14 @@ class VerificationRepository:
         await session.execute(
             delete(VerificationCode).where(VerificationCode.user_id == user_id)
         )
+        now = _utc_now()
         row = VerificationCode(
             user_id=user_id,
             email=email,
             code=code,
             expires_at=expires_at,
+            last_sent_at=now,
+            created_at=now,
         )
         session.add(row)
         await session.commit()
@@ -73,7 +86,7 @@ class VerificationRepository:
         )
         row = result.scalar_one_or_none()
         if row:
-            row.last_sent_at = datetime.utcnow()
+            row.last_sent_at = _utc_now()
             await session.commit()
 
     @with_session

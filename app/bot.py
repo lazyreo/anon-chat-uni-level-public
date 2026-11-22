@@ -20,18 +20,20 @@ if os.name != "nt":
 
 
 import asyncio
-from typing import Iterable, List, Union
+import contextlib
+from typing import Any, Iterable, List, Union
 
-import pyromod  # noqa: F401 # pyright: ignore[reportUnusedImport]
 from loguru import logger
 from pyrogram import errors, raw, types
 from pyrogram.client import Client
+from pyrogram.filters import Filter
 
 from .config import configs
 
 
 class Bot(Client):
     owner: "types.User"
+    _ask_waiters: dict[int, tuple[asyncio.Future[types.Message], Filter | None]]
 
     def __init__(self):
         super().__init__(
@@ -41,6 +43,7 @@ class Bot(Client):
             bot_token=configs.BOT_TOKEN,
             plugins=dict[str, str](root="handler"),
         )
+        self._ask_waiters = {}
 
     async def get_users(
         self: "Client",
@@ -108,18 +111,51 @@ class Bot(Client):
             r = await self.invoke(raw.functions.users.GetUsers(id=chunk_resolved))
 
             for i in r:
-                users.append(types.User._parse(self, i))
+                users.append(await types.User._parse(self, i))
 
             for i in blocked_accounts:
                 users.append(i)
 
         return users if is_iterable else users[0]
 
+    async def ask(
+        self,
+        chat_id: Union[int, str],
+        text: str = "",
+        filters: Filter | None = None,
+        timeout: int | None = 120,
+        **kwargs: Any,
+    ) -> types.Message:
+        """Send *text* (if non-empty) and wait for the next matching message in *chat_id*."""
+        if text.strip():
+            await self.send_message(chat_id, text, **kwargs)
+
+        loop = asyncio.get_running_loop()
+        future: asyncio.Future[types.Message] = loop.create_future()
+        key = int(chat_id) if isinstance(chat_id, int) else chat_id
+        self._ask_waiters[key] = (future, filters)
+
+        try:
+            return await asyncio.wait_for(future, timeout)
+        except asyncio.TimeoutError:
+            raise
+        finally:
+            if self._ask_waiters.get(key, (None,))[0] is future:
+                self._ask_waiters.pop(key, None)
+            if not future.done():
+                future.cancel()
+
     async def reply(self, query, *args, **kwargs):
         if isinstance(query, types.Message):
             return await query.reply(*args, **kwargs)
         elif isinstance(query, types.CallbackQuery):
-            return await query.edit_message_text(*args, **kwargs)
+            try:
+                return await query.edit_message_text(*args, **kwargs)
+            except errors.MessageNotModified:
+                # Common when the user taps the same menu button twice.
+                with contextlib.suppress(Exception):
+                    await query.answer()
+                return query.message
         else:
             raise ValueError("Invalid query type")
 

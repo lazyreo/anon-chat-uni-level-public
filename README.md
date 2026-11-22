@@ -38,9 +38,21 @@ Copy `.env.example` to `.env` and set:
 
 ```bash
 uv sync
-uv run alembic upgrade head   # optional if using migrations on existing DB
+uv run python scripts/verify_deps.py   # Kurigram only, no PyPI pyrogram wheel
+uv run alembic upgrade head            # optional if using migrations on existing DB
 uv run python main.py
 ```
+
+User prompts use `Bot.ask` (native asyncio waiter), not pyromod. Kurigram provides the `pyrogram` import path; `[tool.uv] exclude-dependencies = ["pyrogram"]` blocks the separate PyPI `pyrogram` package if a transitive dependency requests it.
+
+## Deploy (Docker)
+
+```bash
+docker build -t school-chat-bot .
+docker run --env-file .env school-chat-bot
+```
+
+The image runs `uv sync --frozen` from `uv.lock`, so production matches local dependency versions.
 
 On first start with an empty database, tables are created via SQLAlchemy metadata.
 

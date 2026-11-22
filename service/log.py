@@ -40,7 +40,7 @@ class LogService:
                 logger.info(f"Creating missing forum topic: {name}")
                 try:
                     topic = await bot.create_forum_topic(
-                        chat_id=log_channel, title=name
+                        chat_id=log_channel, name=name
                     )
                     await log_topic_repository.add_topic(
                         slug=slug, name=name, thread_id=topic.id

@@ -4,24 +4,36 @@ class UiCopy:
     @staticmethod
     def main_menu_text(nickname: str, grade: str) -> str:
         return (
-            "**Main menu**\n\n"
-            f"Nickname: {nickname}\n"
-            f"Grade: {grade}\n\n"
+            "🏠 **Home**\n\n"
+            f"🏷️ Nickname: {nickname}\n"
+            f"📚 Grade: {grade}\n\n"
             "> Pick an option below."
+        )
+
+    @staticmethod
+    def welcome_verify_text() -> str:
+        return (
+            "👋 **Welcome!**\n\n"
+            "We're glad you're here. Meet classmates anonymously, "
+            "with school email verification.\n\n"
+            "✉️ **Verify your email**\n"
+            "Send your school address in chat.\n"
+            "Example: `you@yourschool.edu`\n\n"
+            "> Only approved school domains are accepted."
         )
 
     @staticmethod
     def searching_text() -> str:
         return (
-            "**Searching**\n\n"
+            "🔍 **Searching…**\n\n"
             "Looking for a classmate.\n\n"
-            "> You will get a new message when someone joins."
+            "> You'll get a new message when someone joins."
         )
 
     @staticmethod
     def matched_text(profile_card: str) -> str:
         return (
-            "**Matched**\n\n"
+            "✨ **Matched!**\n\n"
             f"{profile_card}\n\n"
             "> Chat below. Controls stay on this message."
         )
@@ -29,9 +41,9 @@ class UiCopy:
     @staticmethod
     def chat_ended_text() -> str:
         return (
-            "**Chat ended**\n\n"
+            "👋 **Chat ended**\n\n"
             "You can start a new match anytime.\n\n"
-            "> Tap **Find a friend** on the main menu."
+            "> Tap **🔍 Find a friend** below."
         )
 
 

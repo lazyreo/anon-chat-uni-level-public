@@ -1,1 +1,1 @@
-pyromod==3.1.6
+# Unused: pyromod was removed in favor of native Bot.ask.

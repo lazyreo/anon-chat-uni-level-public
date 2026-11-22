@@ -1,45 +1,94 @@
+import asyncio
+from typing import Any
+
 from loguru import logger
 
 from app import configs
 
 
+def _resend_message_id(result: Any) -> str | None:
+    if result is None:
+        return None
+    if isinstance(result, dict):
+        return result.get("id")
+    return getattr(result, "id", None)
+
+
+def _verification_email_bodies(code: str, expiry_minutes: int) -> tuple[str, str, str]:
+    """Plain text, HTML, and subject for the verification email."""
+    subject = "Welcome! Your school chat verification code"
+
+    text = (
+        "Hi there!\n\n"
+        "Welcome to school chat — we're really glad you're here. 🎉\n\n"
+        "To verify your school email, open the Telegram bot and enter this code:\n\n"
+        f"    {code}\n\n"
+        f"Tip: select the code above to copy it.\n\n"
+        f"This code expires in {expiry_minutes} minutes.\n\n"
+        "If you did not sign up, you can ignore this email."
+    )
+
+    html = f"""\
+<p>Hi there! 👋</p>
+<p>Welcome to <strong>school chat</strong> — we're really glad you're here. 🎉</p>
+<p>Almost there! Copy the code below and paste it into the Telegram bot to verify your email:</p>
+<div style="background:#f4f4f5;padding:20px 24px;border-radius:12px;text-align:center;margin:24px 0;">
+  <p style="margin:0 0 10px;font-size:14px;color:#71717a;">Your verification code</p>
+  <p style="margin:0;font-size:34px;font-family:ui-monospace,Menlo,Consolas,monospace;
+letter-spacing:8px;font-weight:700;color:#18181b;user-select:all;-webkit-user-select:all;">
+{code}</p>
+</div>
+<p style="color:#71717a;font-size:14px;">⏱️ Expires in {expiry_minutes} minutes.</p>
+<p style="color:#a1a1aa;font-size:13px;">If you did not sign up, you can ignore this email.</p>
+"""
+
+    return subject, text, html
+
+
 class ResendClient:
     """Thin wrapper around the Resend Python SDK for verification emails."""
 
-    async def send_verification_email(self, to_email: str, code: str) -> bool:
-        """Send a 6-digit verification code to the student's school email."""
+    async def send_verification_email(self, to_email: str, code: str) -> str | None:
+        """Send a 6-digit verification code. Returns Resend message id on success."""
         if not configs.RESEND_API_KEY or not configs.RESEND_FROM:
             logger.warning("Resend not configured; skipping email send")
-            return False
+            return None
 
         import resend
 
         resend.api_key = configs.RESEND_API_KEY
 
-        body = (
-            f"Your school chat verification code is: **{code}**\n\n"
-            f"It expires in {configs.VERIFICATION_CODE_EXPIRY_MINUTES} minutes."
+        expiry = configs.VERIFICATION_CODE_EXPIRY_MINUTES
+        subject, text_body, html_body = _verification_email_bodies(code, expiry)
+
+        payload = {
+            "from": configs.RESEND_FROM,
+            "to": [to_email],
+            "subject": subject,
+            "text": text_body,
+            "html": html_body,
+        }
+
+        logger.bind(to=to_email, from_addr=configs.RESEND_FROM).info(
+            "Calling Resend API to send verification email"
         )
 
         try:
-            resend.Emails.send(
-                {
-                    "from": configs.RESEND_FROM,
-                    "to": [to_email],
-                    "subject": "Your school chat verification code",
-                    "text": body.replace("**", ""),
-                    "html": (
-                        "<p>Your school chat verification code is: "
-                        f"<strong>{code}</strong></p>"
-                        f"<p>It expires in {configs.VERIFICATION_CODE_EXPIRY_MINUTES} "
-                        "minutes.</p>"
-                    ),
-                }
-            )
-            return True
+            result = await asyncio.to_thread(resend.Emails.send, payload)
         except Exception as exc:
-            logger.bind(to=to_email).error(f"Resend send failed: {exc}")
+            logger.bind(to=to_email, from_addr=configs.RESEND_FROM).error(
+                "Resend send failed: {}", exc
+            )
             raise
+
+        message_id = _resend_message_id(result)
+        log = logger.bind(to=to_email, resend_id=message_id, from_addr=configs.RESEND_FROM)
+        if message_id:
+            log.info("Resend accepted verification email (check dashboard for delivery)")
+        else:
+            log.warning("Resend returned no message id: {!r}", result)
+
+        return message_id
 
 
 resend_client = ResendClient()

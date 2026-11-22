@@ -24,7 +24,7 @@ async def _render_start(bot: Client, message: Message | CallbackQuery, user_id: 
         await bot.reply(
             message,
             (
-                "**Account restricted**\n\n"
+                "🚫 **Account restricted**\n\n"
                 "You cannot use this bot.\n\n"
                 "> Contact your school admin if this is wrong."
             ),
@@ -37,20 +37,14 @@ async def _render_start(bot: Client, message: Message | CallbackQuery, user_id: 
             await bot.reply(
                 message,
                 (
-                    "**Signups paused**\n\n"
+                    "⏸️ **Signups paused**\n\n"
                     "New registrations are closed.\n\n"
                     "> Try again later."
                 ),
             )
             return
         await user_repository.set_state(user_id, UserState.awaiting_email)
-        text = (
-            "**Verify email**\n\n"
-            "Send your school email in chat.\n"
-            "Example: `you@yourschool.edu`\n\n"
-            "> Only approved school domains work."
-        )
-        await bot.reply(message, text, reply_markup=keyboard_utils.verify_email())
+        await bot.reply(message, ui_copy.welcome_verify_text())
         return
 
     if await profile_service.needs_profile(user_id):
@@ -58,11 +52,10 @@ async def _render_start(bot: Client, message: Message | CallbackQuery, user_id: 
         await bot.reply(
             message,
             (
-                "**Your profile**\n\n"
+                "👤 **Your profile**\n\n"
                 "Send a **nickname** for matches.\n\n"
-                "> Not your legal name."
+                "> Use a nickname, not your legal name."
             ),
-            reply_markup=keyboard_utils.profile_setup_cancel(),
         )
         return
 
@@ -70,7 +63,7 @@ async def _render_start(bot: Client, message: Message | CallbackQuery, user_id: 
     kb = keyboard_utils.main_menu()
     if await admin_panel_service.is_admin(user_id):
         rows = list(kb.inline_keyboard)
-        rows.append([InlineKeyboardButton("Admin", callback_data="admin_menu")])
+        rows.append([InlineKeyboardButton("🛠 Admin", callback_data="admin_menu")])
         kb = InlineKeyboardMarkup(rows)
 
     await bot.reply(message, text, reply_markup=kb)

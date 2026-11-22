@@ -10,13 +10,13 @@ from utils import keyboard_utils
 async def profile_view(bot: Client, query: CallbackQuery):
     user = await user_repository.get_user_by_user_id(query.from_user.id)
     if not user or not user.verified:
-        return await query.answer("Verify first.", show_alert=True)
+        return await query.answer("Verify first ✉️", show_alert=True)
 
     text = (
-        "**My profile**\n\n"
-        f"Nickname: {user.nickname or '—'}\n"
-        f"Grade: {user.grade or '—'}\n"
-        f"Interests: {user.interests or '—'}\n\n"
+        "👤 **My profile**\n\n"
+        f"🏷️ Nickname: {user.nickname or '—'}\n"
+        f"📚 Grade: {user.grade or '—'}\n"
+        f"✨ Interests: {user.interests or '—'}\n\n"
         "> Tap a field below to edit."
     )
     await query.answer()

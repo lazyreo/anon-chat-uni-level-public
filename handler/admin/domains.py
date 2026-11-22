@@ -27,7 +27,11 @@ async def admin_domain_add_prompt(bot: Client, query: CallbackQuery):
     await query.answer()
     await bot.reply(
         query,
-        ("**Add domain**\n\nSend the domain in chat, e.g. `school.edu`\n\n> Without @"),
+        (
+            "➕ **Add domain**\n\n"
+            "Send the domain in chat, e.g. `school.edu`\n\n"
+            "> Without the @ symbol."
+        ),
         reply_markup=keyboard_utils.admin_prompt_cancel(),
     )
 
@@ -39,6 +43,9 @@ async def admin_domain_remove_prompt(bot: Client, query: CallbackQuery):
     await query.answer()
     await bot.reply(
         query,
-        ("**Remove domain**\n\nSend the domain to remove from the allowlist."),
+        (
+            "➖ **Remove domain**\n\n"
+            "Send the domain to remove from the allowlist."
+        ),
         reply_markup=keyboard_utils.admin_prompt_cancel(),
     )

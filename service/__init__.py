@@ -1,3 +1,7 @@
+from .account import (
+    AccountService,
+    account_service,
+)
 from .admin import (
     add_admin,
     get_admins,
@@ -36,12 +40,14 @@ from .verification import (
 )
 
 __all__ = [
+    "AccountService",
     "AdminPanelService",
     "ChatRelayService",
     "LogService",
     "MatchService",
     "ProfileService",
     "VerificationService",
+    "account_service",
     "add_admin",
     "add_user",
     "admin_panel_service",

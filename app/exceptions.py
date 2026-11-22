@@ -21,6 +21,13 @@ class VerificationAttemptsExceededError(SchoolChatError):
 class ResendCooldownError(SchoolChatError):
     """Verification email was sent too recently."""
 
+    def __init__(self, seconds_remaining: int | None = None):
+        self.seconds_remaining = seconds_remaining
+        if seconds_remaining is not None:
+            super().__init__(f"Wait {seconds_remaining} seconds before resending.")
+        else:
+            super().__init__("Verification email was sent too recently.")
+
 
 class RegistrationPausedError(SchoolChatError):
     """New registrations are paused by admin."""
@@ -28,3 +35,7 @@ class RegistrationPausedError(SchoolChatError):
 
 class InvalidVerificationCodeError(SchoolChatError):
     """Supplied verification code does not match."""
+
+
+class EmailDeliveryError(SchoolChatError):
+    """Verification email could not be sent."""

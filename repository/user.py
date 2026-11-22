@@ -114,6 +114,25 @@ class UserRepository:
         await session.commit()
 
     @with_session
+    async def clear_account_session(
+        self, user_id: int, session: AsyncSession = None
+    ) -> None:
+        """Log out: unlink email; keep profile fields for the same Telegram account."""
+        await session.execute(
+            update(User)
+            .where(User.id == user_id)
+            .values(
+                email=None,
+                verified=False,
+                state=UserState.awaiting_email.value,
+                in_match_queue=False,
+                active_chat_id=None,
+                share_contact_ready=False,
+            )
+        )
+        await session.commit()
+
+    @with_session
     async def mark_verified(
         self, user_id: int, email: str, session: AsyncSession = None
     ) -> None:

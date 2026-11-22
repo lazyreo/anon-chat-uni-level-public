@@ -16,8 +16,9 @@ from app import configs
 )
 async def b_handler(bot, message: types.Message):
     users = await user_repository.get_users()
-    b_msg = await message.chat.ask(
-        "Send the message to broadcast:\n\n/cancel to cancel"
+    b_msg = await bot.ask(
+        message.chat.id,
+        "Send the message to broadcast:\n\n/cancel to cancel",
     )
 
     if b_msg.text and b_msg.text.lower() == "/cancel":

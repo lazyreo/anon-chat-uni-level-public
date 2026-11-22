@@ -15,7 +15,7 @@ async def chat_stop(bot: Client, query: CallbackQuery):
     if not chat_id:
         return await query.answer("No active chat.", show_alert=True)
 
-    await query.answer("Chat ended")
+    await query.answer("Chat ended 👋")
     await bot.reply(
         query,
         ui_copy.chat_ended_text(),
@@ -25,9 +25,9 @@ async def chat_stop(bot: Client, query: CallbackQuery):
         await bot.send_message(
             partner_id,
             (
-                "**Partner left**\n\n"
+                "👋 **Partner left**\n\n"
                 "Your chat ended.\n\n"
-                "> Open the main menu to match again."
+                "> Tap **🔍 Find a friend** to match again."
             ),
             reply_markup=keyboard_utils.main_menu(),
         )
@@ -43,7 +43,11 @@ async def chat_next(bot: Client, query: CallbackQuery):
     if ended_partner:
         await bot.send_message(
             ended_partner,
-            ("**Partner skipped**\n\nThey moved to a new match."),
+            (
+                "⏭️ **Partner skipped**\n\n"
+                "They moved to a new match.\n\n"
+                "> Tap **🔍 Find a friend** when you're ready."
+            ),
             reply_markup=keyboard_utils.main_menu(),
         )
 
@@ -60,9 +64,9 @@ async def chat_next(bot: Client, query: CallbackQuery):
             match_service.match_intro_text(me),
             reply_markup=keyboard_utils.chat_controls(),
         )
-        await query.answer("New match")
+        await query.answer("New match ✨")
     else:
-        await query.answer("Searching")
+        await query.answer("Searching 🔍")
         await bot.reply(
             query,
             ui_copy.searching_text(),
@@ -80,15 +84,21 @@ async def chat_block(bot: Client, query: CallbackQuery):
     await chat_repository.add_block(user_id, partner_id)
     await match_service.end_chat_for_user(user_id)
     await match_service.end_chat_for_user(partner_id)
-    await query.answer("Blocked")
+    await query.answer("Blocked 🚫")
     await bot.reply(
         query,
-        ("**Blocked**\n\nYou will not match this person again."),
+        (
+            "🚫 **Blocked**\n\n"
+            "You will not match this person again."
+        ),
         reply_markup=keyboard_utils.main_menu(),
     )
     await bot.send_message(
         partner_id,
-        "**Chat closed**\n\nYour partner blocked further contact.",
+        (
+            "🚫 **Chat closed**\n\n"
+            "Your partner blocked further contact."
+        ),
         reply_markup=keyboard_utils.main_menu(),
     )
 
@@ -104,9 +114,9 @@ async def chat_report(bot: Client, query: CallbackQuery):
     await bot.reply(
         query,
         (
-            "**Report**\n\n"
+            "📩 **Report**\n\n"
             "Send the reason in chat.\n\n"
-            "> Tap **Cancel report** to go back."
+            "> Tap **↩️ Cancel report** to go back."
         ),
         reply_markup=keyboard_utils.report_prompt(),
     )
@@ -124,12 +134,12 @@ async def chat_share_contact(bot: Client, query: CallbackQuery):
     )
     if not ready:
         await query.answer(
-            "Ask your partner to tap Share contact too.",
+            "Ask your partner to tap 📇 Share contact too.",
             show_alert=True,
         )
         return
 
-    await query.answer("Contacts shared")
+    await query.answer("Contacts shared 📇")
     if a_id and b_id:
         tg_a = await bot.get_users(a_id)
         tg_b = await bot.get_users(b_id)
@@ -137,11 +147,11 @@ async def chat_share_contact(bot: Client, query: CallbackQuery):
         un_b = f"@{tg_b.username}" if tg_b.username else f"id {b_id}"
         await bot.send_message(
             a_id,
-            f"**Contact shared**\n\nPartner: {un_b}",
+            f"📇 **Contact shared**\n\nPartner: {un_b}",
             reply_markup=keyboard_utils.chat_controls(),
         )
         await bot.send_message(
             b_id,
-            f"**Contact shared**\n\nPartner: {un_a}",
+            f"📇 **Contact shared**\n\nPartner: {un_a}",
             reply_markup=keyboard_utils.chat_controls(),
         )

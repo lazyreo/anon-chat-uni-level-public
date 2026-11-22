@@ -13,7 +13,11 @@ async def profile_nick(bot: Client, query: CallbackQuery):
     await query.answer()
     await bot.reply(
         query,
-        "**Edit nickname**\n\nSend the new nickname in chat.",
+        (
+            "✏️ **Edit nickname**\n\n"
+            "Send the new nickname in chat.\n\n"
+            "> Shown to matches — keep it friendly."
+        ),
         reply_markup=keyboard_utils.profile_menu(),
     )
 
@@ -24,7 +28,10 @@ async def profile_grade(bot: Client, query: CallbackQuery):
     await query.answer()
     await bot.reply(
         query,
-        "**Edit grade**\n\nSend your grade or year in chat.",
+        (
+            "📚 **Edit grade**\n\n"
+            "Send your grade or year in chat."
+        ),
         reply_markup=keyboard_utils.profile_menu(),
     )
 
@@ -35,6 +42,10 @@ async def profile_interests(bot: Client, query: CallbackQuery):
     await query.answer()
     await bot.reply(
         query,
-        "**Edit interests**\n\nSend interests separated by commas.",
+        (
+            "✨ **Edit interests**\n\n"
+            "Send interests separated by commas.\n\n"
+            "> e.g. art, gaming, science"
+        ),
         reply_markup=keyboard_utils.profile_menu(),
     )

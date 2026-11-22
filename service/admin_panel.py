@@ -35,7 +35,7 @@ class AdminPanelService:
         paused = await bot_settings_repository.registrations_paused()
         reg = "Paused" if paused else "Open"
         return (
-            "**Admin dashboard**\n\n"
+            "🛠 **Admin dashboard**\n\n"
             f"Users: {total}\n"
             f"Verified: {verified}\n"
             f"Active chats: {active}\n"
@@ -58,7 +58,7 @@ class AdminPanelService:
             return (
                 "**School domains**\n\n"
                 "No domains yet.\n\n"
-                "> Tap **Add domain** and enter e.g. `school.edu`"
+                "> Tap **➕ Add domain** and enter e.g. `school.edu`"
             )
         lines = "\n".join(f"• `{d.domain}`" for d in domains)
         return f"**School domains**\n\n{lines}"

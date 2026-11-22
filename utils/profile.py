@@ -10,7 +10,11 @@ class ProfileUtils:
         nickname = user.nickname or "Student"
         grade = user.grade or "—"
         interests = user.interests or "—"
-        return f"**{nickname}**\nGrade: {grade}\nInterests: {interests}"
+        return (
+            f"👤 **{nickname}**\n"
+            f"📚 Grade: {grade}\n"
+            f"✨ Interests: {interests}"
+        )
 
     @staticmethod
     def is_complete(user: User) -> bool:

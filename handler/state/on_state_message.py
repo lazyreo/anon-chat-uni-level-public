@@ -5,6 +5,7 @@ from pyrogram.types import Message
 from app.exceptions import (
     DomainNotAllowedError,
     EmailAlreadyLinkedError,
+    EmailDeliveryError,
     InvalidVerificationCodeError,
     RegistrationPausedError,
     VerificationAttemptsExceededError,
@@ -18,7 +19,7 @@ from service import (
     profile_service,
     verification_service,
 )
-from utils import email_utils, keyboard_utils
+from utils import email_utils, keyboard_utils, ui_copy
 
 
 @Client.on_message(filters.private & filters.text & ~filters.command(""), group=0)
@@ -36,38 +37,44 @@ async def on_state_message(bot: Client, message: Message):
             email = await verification_service.start_email_flow(uid, message.text)
         except RegistrationPausedError:
             await message.reply(
-                "**Signups paused**",
-                reply_markup=keyboard_utils.verify_email(),
+                "⏸️ **Signups paused**\n\n> Try again later."
             )
             raise StopPropagation
         except DomainNotAllowedError:
             await message.reply(
                 (
-                    "**Domain not allowed**\n\n"
+                    "⚠️ **Domain not allowed**\n\n"
                     "Use your school email address.\n\n"
                     "> Ask an admin if your school is missing."
                 ),
-                reply_markup=keyboard_utils.verify_email(),
             )
             raise StopPropagation
         except EmailAlreadyLinkedError:
             await message.reply(
-                ("**Email in use**\n\nThis email is tied to another Telegram account."),
-                reply_markup=keyboard_utils.verify_email(),
+                (
+                    "📧 **Email in use**\n\n"
+                    "This email is tied to another Telegram account.\n\n"
+                    "> Try a different address or contact an admin."
+                ),
             )
             raise StopPropagation
-        except Exception:
+        except EmailDeliveryError:
+            await verification_service.reset_email_entry(uid)
             await message.reply(
-                "Could not send email. Try again shortly.",
-                reply_markup=keyboard_utils.verify_email(),
+                (
+                    "📭 **Could not send email**\n\n"
+                    "Try again in a moment.\n\n"
+                    "> Check the address is spelled correctly."
+                ),
             )
             raise StopPropagation
 
         await message.reply(
             (
-                f"**Check your inbox**\n\n"
-                f"Code sent to `{email}`.\n\n"
-                "Send the **6-digit code** here."
+                f"📬 **Check your inbox**\n\n"
+                f"We sent a code to `{email}`.\n\n"
+                "Send the **6-digit code** here (tap to copy from your email).\n\n"
+                "> Didn't get it? Tap **🔄 Resend code**."
             ),
             reply_markup=keyboard_utils.verify_code(),
         )
@@ -78,34 +85,59 @@ async def on_state_message(bot: Client, message: Message):
             await verification_service.verify_code(uid, message.text)
         except InvalidVerificationCodeError:
             await message.reply(
-                "**Wrong code**\n\nTry again or tap **Resend code**.",
+                (
+                    "❌ **Wrong code**\n\n"
+                    "Try again or tap **🔄 Resend code**.\n\n"
+                    "> Copy the code from your email to avoid typos."
+                ),
                 reply_markup=keyboard_utils.verify_code(),
             )
             raise StopPropagation
         except VerificationAttemptsExceededError:
             await message.reply(
-                "**Too many tries**\n\nTap **Main menu** and verify again.",
+                (
+                    "⛔ **Too many tries**\n\n"
+                    "Send /start to verify again."
+                ),
                 reply_markup=keyboard_utils.verify_code(),
             )
             raise StopPropagation
         except VerificationExpiredError:
             await message.reply(
-                "**Code expired**\n\nTap **Main menu** to start over.",
+                (
+                    "⏱️ **Code expired**\n\n"
+                    "Send /start to get a fresh code."
+                ),
                 reply_markup=keyboard_utils.verify_code(),
             )
             raise StopPropagation
         except EmailAlreadyLinkedError:
             await message.reply(
-                "**Email in use**",
+                "📧 **Email in use**",
                 reply_markup=keyboard_utils.verify_code(),
             )
             raise StopPropagation
 
-        await user_repository.set_state(uid, UserState.editing_nickname)
-        await message.reply(
-            "**Profile nickname**\n\nSend a nickname for matches.",
-            reply_markup=keyboard_utils.profile_setup_cancel(),
-        )
+        if await profile_service.needs_profile(uid):
+            await user_repository.set_state(uid, UserState.editing_nickname)
+            await message.reply(
+                (
+                    "🎉 **You're verified!**\n\n"
+                    "👤 **Profile nickname**\n"
+                    "Send a nickname for matches.\n\n"
+                    "> Not your legal name — pick something fun."
+                ),
+            )
+        else:
+            user = await user_repository.get_user_by_user_id(uid)
+            await message.reply(
+                (
+                    "🎉 **You're verified!**\n\n"
+                    "Welcome back — your profile is unchanged.\n\n"
+                    f"{ui_copy.main_menu_text(user.nickname or '—', user.grade or '—')}"
+                ),
+                reply_markup=keyboard_utils.main_menu(),
+            )
         raise StopPropagation
 
     if state == UserState.editing_nickname.value:
@@ -113,12 +145,15 @@ async def on_state_message(bot: Client, message: Message):
         await profile_service.save_nickname(uid, message.text, advance=onboarding)
         if onboarding:
             await message.reply(
-                "**Profile grade**\n\nSend your grade or year.",
-                reply_markup=keyboard_utils.profile_setup_cancel(),
+                (
+                    "📚 **Profile grade**\n\n"
+                    "Send your grade or year.\n\n"
+                    "> e.g. Year 10, Junior, Class of 2027"
+                ),
             )
         else:
             await message.reply(
-                "**Nickname updated**",
+                "✅ **Nickname updated**",
                 reply_markup=keyboard_utils.profile_menu(),
             )
         raise StopPropagation
@@ -128,12 +163,15 @@ async def on_state_message(bot: Client, message: Message):
         await profile_service.save_grade(uid, message.text, advance=onboarding)
         if onboarding:
             await message.reply(
-                "**Profile interests**\n\nSend a few interests, comma-separated.",
-                reply_markup=keyboard_utils.profile_setup_cancel(),
+                (
+                    "✨ **Profile interests**\n\n"
+                    "Send a few interests, comma-separated.\n\n"
+                    "> e.g. football, maths, K-pop"
+                ),
             )
         else:
             await message.reply(
-                "**Grade updated**",
+                "✅ **Grade updated**",
                 reply_markup=keyboard_utils.profile_menu(),
             )
         raise StopPropagation
@@ -146,7 +184,10 @@ async def on_state_message(bot: Client, message: Message):
             else keyboard_utils.profile_menu()
         )
         await message.reply(
-            "**Interests updated**",
+            (
+                "✅ **Profile complete!**\n\n"
+                "> Tap **🔍 Find a friend** to start matching."
+            ),
             reply_markup=kb,
         )
         raise StopPropagation
@@ -156,7 +197,7 @@ async def on_state_message(bot: Client, message: Message):
         if not partner_id:
             await user_repository.set_state(uid, UserState.none)
             await message.reply(
-                "**No active chat**",
+                "💬 **No active chat**",
                 reply_markup=keyboard_utils.main_menu(),
             )
             raise StopPropagation
@@ -168,7 +209,11 @@ async def on_state_message(bot: Client, message: Message):
         )
         await user_repository.set_state(uid, UserState.none)
         await message.reply(
-            "**Report sent**\n\nAdmins will review it.\n\n> You can keep chatting.",
+            (
+                "📩 **Report sent**\n\n"
+                "Admins will review it.\n\n"
+                "> You can keep chatting meanwhile."
+            ),
             reply_markup=keyboard_utils.chat_controls(),
         )
         raise StopPropagation
@@ -179,15 +224,15 @@ async def on_state_message(bot: Client, message: Message):
         domain = email_utils.normalize(message.text).replace("@", "")
         if not domain or " " in domain:
             await message.reply(
-                "**Invalid domain**",
+                "⚠️ **Invalid domain**",
                 reply_markup=keyboard_utils.admin_prompt_cancel(),
             )
             raise StopPropagation
         try:
             await school_domain_repository.add_domain(domain)
-            msg = f"**Added** `{domain}`"
+            msg = f"✅ **Added** `{domain}`"
         except Exception:
-            msg = "**Could not add**\n\nDomain may already exist."
+            msg = "⚠️ **Could not add**\n\n> Domain may already exist."
         await user_repository.set_state(uid, UserState.none)
         await message.reply(msg, reply_markup=keyboard_utils.admin_domains_menu())
         raise StopPropagation
@@ -198,7 +243,7 @@ async def on_state_message(bot: Client, message: Message):
         domain = email_utils.normalize(message.text).replace("@", "")
         removed = await school_domain_repository.remove_domain(domain)
         await user_repository.set_state(uid, UserState.none)
-        text = f"**Removed** `{domain}`" if removed else "**Not found**"
+        text = f"➖ **Removed** `{domain}`" if removed else "🔍 **Not found**"
         await message.reply(text, reply_markup=keyboard_utils.admin_domains_menu())
         raise StopPropagation
 
@@ -208,13 +253,13 @@ async def on_state_message(bot: Client, message: Message):
         email = email_utils.normalize(message.text)
         if not email_utils.is_valid_format(email):
             await message.reply(
-                "**Invalid email**",
+                "⚠️ **Invalid email**",
                 reply_markup=keyboard_utils.admin_prompt_cancel(),
             )
             raise StopPropagation
         ok = await user_repository.ban_by_email(email)
         await user_repository.set_state(uid, UserState.none)
-        text = f"**Banned** `{email}`" if ok else "**No user** with that email."
+        text = f"🚫 **Banned** `{email}`" if ok else "🔍 **No user** with that email."
         await message.reply(text, reply_markup=keyboard_utils.admin_users_menu())
         raise StopPropagation
 
@@ -224,12 +269,12 @@ async def on_state_message(bot: Client, message: Message):
         email = email_utils.normalize(message.text)
         if not email_utils.is_valid_format(email):
             await message.reply(
-                "**Invalid email**",
+                "⚠️ **Invalid email**",
                 reply_markup=keyboard_utils.admin_prompt_cancel(),
             )
             raise StopPropagation
         ok = await user_repository.unban_by_email(email)
         await user_repository.set_state(uid, UserState.none)
-        text = f"**Unbanned** `{email}`" if ok else "**No user** with that email."
+        text = f"✅ **Unbanned** `{email}`" if ok else "🔍 **No user** with that email."
         await message.reply(text, reply_markup=keyboard_utils.admin_users_menu())
         raise StopPropagation

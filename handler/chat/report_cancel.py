@@ -13,6 +13,10 @@ async def report_cancel(bot: Client, query: CallbackQuery):
     await query.answer("Report cancelled.")
     await bot.reply(
         query,
-        "**Report cancelled**\n\nYou are still in the chat.",
+        (
+            "↩️ **Report cancelled**\n\n"
+            "You are still in the chat.\n\n"
+            "> Keep chatting — we're glad you stayed."
+        ),
         reply_markup=keyboard_utils.chat_controls(),
     )
