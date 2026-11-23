@@ -1,0 +1,8 @@
+.venv
+.env
+.env.*
+*.session
+*.session-journal
+__pycache__
+.git
+.python-version
