@@ -1,7 +1,8 @@
-from repository import admin_repository
+from repository import admin_repository, user_repository
 
 
 async def get_or_create_admin(user_id):
+    await user_repository.ensure_user(user_id)
     admin = await admin_repository.get_admin_by_user_id(user_id)
     if admin:
         return admin, False

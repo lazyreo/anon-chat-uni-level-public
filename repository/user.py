@@ -14,6 +14,7 @@ __version__ = "0.1.0"
 from typing import Optional
 
 from sqlalchemy import func, select, update
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import with_session
@@ -31,6 +32,19 @@ class UserRepository:
     async def get_user_by_email(self, email: str, session: AsyncSession = None):
         result = await session.execute(select(User).where(User.email == email.lower()))
         return result.scalar_one_or_none()
+
+    @with_session
+    async def ensure_user(self, user_id: int, session: AsyncSession = None) -> User:
+        """Insert a minimal users row if missing (required before admins FK)."""
+        stmt = (
+            pg_insert(User)
+            .values(id=user_id)
+            .on_conflict_do_nothing(index_elements=["id"])
+        )
+        await session.execute(stmt)
+        await session.commit()
+        result = await session.execute(select(User).where(User.id == user_id))
+        return result.scalar_one()
 
     @with_session
     async def add_user(self, user_id: int, session: AsyncSession = None):

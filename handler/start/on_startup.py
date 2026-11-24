@@ -10,7 +10,6 @@ import pyrogram as pg
 from loguru import logger
 
 from app import Context, configs, init_db
-from repository import admin_repository
 from service import add_admin, add_user, log_service, set_commands
 
 
@@ -22,9 +21,7 @@ async def on_start(client: pg.client.Client, *args, **kwargs):
 
     for admin_id in configs.admin_id_list:
         if admin_id != configs.OWNER_ID:
-            existing = await admin_repository.get_admin_by_user_id(admin_id)
-            if not existing:
-                await admin_repository.add_admin(admin_id)
+            await add_admin(admin_id)
 
     try:
         client.owner = await client.get_users(configs.OWNER_ID)  # type: ignore
