@@ -14,15 +14,14 @@ async def match_find(bot: Client, query: CallbackQuery):
     if not user or not user.verified:
         return await query.answer("Verify your email first ✉️", show_alert=True)
 
-    if not user.nickname or not user.grade or not user.interests:
+    if not await user_repository.profile_complete(user_id):
         return await query.answer("Complete your profile first 👤", show_alert=True)
 
     matched, chat_id, partner = await match_service.join_queue(user_id)
 
     if matched and partner:
-        me = await user_repository.get_user_by_user_id(user_id)
-        intro_self = match_service.match_intro_text(partner)
-        intro_partner = match_service.match_intro_text(me)
+        intro_self = await match_service.match_intro_text(partner.id)
+        intro_partner = await match_service.match_intro_text(user_id)
         await bot.reply(query, intro_self, reply_markup=keyboard_utils.chat_controls())
         await bot.send_message(
             partner.id,

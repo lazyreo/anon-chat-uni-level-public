@@ -64,9 +64,10 @@ class MatchService:
             return chat.user_b_id
         return chat.user_a_id
 
-    def match_intro_text(self, partner) -> str:
+    async def match_intro_text(self, user_id: int) -> str:
         """Message shown when a match starts."""
-        card = profile_utils.format_card(partner)
+        fields = await user_repository.get_profile_fields(user_id)
+        card = profile_utils.format_card(fields)
         return ui_copy.matched_text(card)
 
 

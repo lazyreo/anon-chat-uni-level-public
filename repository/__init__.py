@@ -19,6 +19,11 @@ from .chat import (
     ChatRepository,
     chat_repository,
 )
+from .email_profile import (
+    EmailProfileRepository,
+    ProfileFields,
+    email_profile_repository,
+)
 from .log import (
     LogTopicRepository,
     log_topic_repository,
@@ -44,13 +49,16 @@ __all__ = [
     "AdminRepository",
     "BotSettingsRepository",
     "ChatRepository",
+    "EmailProfileRepository",
     "LogTopicRepository",
+    "ProfileFields",
     "SchoolDomainRepository",
     "UserRepository",
     "VerificationRepository",
     "admin_repository",
     "bot_settings_repository",
     "chat_repository",
+    "email_profile_repository",
     "log_topic_repository",
     "school_domain_repository",
     "user_repository",

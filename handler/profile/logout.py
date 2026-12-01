@@ -19,7 +19,7 @@ async def account_logout_prompt(bot: Client, query: CallbackQuery):
         (
             "🚪 **Log out**\n\n"
             "You'll need to **verify your school email again** to use the bot.\n"
-            "Your **nickname, grade, and interests** stay saved for this account.\n"
+            "Your **nickname, grade, and interests** stay saved for your school email.\n"
             "Any active chat will end.\n\n"
             "> Continue?"
         ),

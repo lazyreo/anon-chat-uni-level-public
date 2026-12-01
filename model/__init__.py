@@ -9,6 +9,9 @@ from .chat import (
     Report,
     UserBlock,
 )
+from .email_profile import (
+    EmailProfile,
+)
 from .enums import (
     LogTopicEnum,
     ReportStatus,
@@ -35,6 +38,7 @@ __all__ = [
     "Admin",
     "Base",
     "BotSetting",
+    "EmailProfile",
     "LogTopic",
     "LogTopicEnum",
     "Report",

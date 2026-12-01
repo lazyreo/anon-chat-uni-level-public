@@ -16,30 +16,48 @@ def _resend_message_id(result: Any) -> str | None:
 
 def _verification_email_bodies(code: str, expiry_minutes: int) -> tuple[str, str, str]:
     """Plain text, HTML, and subject for the verification email."""
-    subject = "Welcome! Your school chat verification code"
+    subject = "Your school chat verification code"
 
     text = (
-        "Hi there!\n\n"
-        "Welcome to school chat — we're really glad you're here. 🎉\n\n"
-        "To verify your school email, open the Telegram bot and enter this code:\n\n"
-        f"    {code}\n\n"
-        f"Tip: select the code above to copy it.\n\n"
-        f"This code expires in {expiry_minutes} minutes.\n\n"
-        "If you did not sign up, you can ignore this email."
+        ""
     )
 
     html = f"""\
-<p>Hi there! 👋</p>
-<p>Welcome to <strong>school chat</strong> — we're really glad you're here. 🎉</p>
-<p>Almost there! Copy the code below and paste it into the Telegram bot to verify your email:</p>
+<p>👋 <strong>You're almost ready to meet your people!</strong></p>
+
+<p>Thanks for joining <strong>School Chat</strong>!</p>
+
+<p>
+  Whether you're looking to connect with batchmates, meet seniors and juniors,
+  find study buddies, get academic advice, or simply have a conversation,
+  you're just one step away.
+</p>
+
+<p>✉️ <strong>Verify your school email</strong></p>
+
+<p>
+  Copy the verification code below and send it to the
+  <strong>School Chat Telegram bot</strong> to verify your school email
+  and unlock matching.
+</p>
+
 <div style="background:#f4f4f5;padding:20px 24px;border-radius:12px;text-align:center;margin:24px 0;">
-  <p style="margin:0 0 10px;font-size:14px;color:#71717a;">Your verification code</p>
-  <p style="margin:0;font-size:34px;font-family:ui-monospace,Menlo,Consolas,monospace;
-letter-spacing:8px;font-weight:700;color:#18181b;user-select:all;-webkit-user-select:all;">
-{code}</p>
+  <p style="margin:0 0 10px;font-size:14px;color:#71717a;">
+    Your verification code
+  </p>
+  <p style="margin:0;font-size:34px;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:8px;font-weight:700;color:#18181b;user-select:all;-webkit-user-select:all;">
+    {code}
+  </p>
 </div>
-<p style="color:#71717a;font-size:14px;">⏱️ Expires in {expiry_minutes} minutes.</p>
-<p style="color:#a1a1aa;font-size:13px;">If you did not sign up, you can ignore this email.</p>
+
+<p style="color:#71717a;font-size:14px;">
+  ⏱️ This code expires in <strong>{expiry_minutes} minutes</strong>.
+</p>
+
+
+<p style="color:#a1a1aa;font-size:13px;">
+  Didn't request this verification? You can safely ignore this email.
+</p>
 """
 
     return subject, text, html

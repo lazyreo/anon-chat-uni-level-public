@@ -129,19 +129,20 @@ async def on_state_message(bot: Client, message: Message):
                 ),
             )
         else:
-            user = await user_repository.get_user_by_user_id(uid)
+            profile = await user_repository.get_profile_fields(uid)
             await message.reply(
                 (
                     "🎉 **You're verified!**\n\n"
                     "Welcome back — your profile is unchanged.\n\n"
-                    f"{ui_copy.main_menu_text(user.nickname or '—', user.grade or '—')}"
+                    f"{ui_copy.main_menu_text(profile.nickname or '—', profile.grade or '—')}"
                 ),
                 reply_markup=keyboard_utils.main_menu(),
             )
         raise StopPropagation
 
     if state == UserState.editing_nickname.value:
-        onboarding = not (user.grade and user.interests)
+        profile = await user_repository.get_profile_fields(uid)
+        onboarding = not (profile.grade and profile.interests)
         await profile_service.save_nickname(uid, message.text, advance=onboarding)
         if onboarding:
             await message.reply(
@@ -159,7 +160,8 @@ async def on_state_message(bot: Client, message: Message):
         raise StopPropagation
 
     if state == UserState.editing_grade.value:
-        onboarding = not user.interests
+        profile = await user_repository.get_profile_fields(uid)
+        onboarding = not profile.interests
         await profile_service.save_grade(uid, message.text, advance=onboarding)
         if onboarding:
             await message.reply(

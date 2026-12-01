@@ -12,11 +12,12 @@ async def profile_view(bot: Client, query: CallbackQuery):
     if not user or not user.verified:
         return await query.answer("Verify first ✉️", show_alert=True)
 
+    profile = await user_repository.get_profile_fields(query.from_user.id)
     text = (
         "👤 **My profile**\n\n"
-        f"🏷️ Nickname: {user.nickname or '—'}\n"
-        f"📚 Grade: {user.grade or '—'}\n"
-        f"✨ Interests: {user.interests or '—'}\n\n"
+        f"🏷️ Nickname: {profile.nickname or '—'}\n"
+        f"📚 Grade: {profile.grade or '—'}\n"
+        f"✨ Interests: {profile.interests or '—'}\n\n"
         "> Tap a field below to edit."
     )
     await query.answer()

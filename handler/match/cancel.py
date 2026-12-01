@@ -11,9 +11,9 @@ from utils import keyboard_utils, ui_copy
 async def match_cancel(bot: Client, query: CallbackQuery):
     await match_service.leave_queue(query.from_user.id)
     await query.answer("Search cancelled")
-    user = await user_repository.get_user_by_user_id(query.from_user.id)
-    grade = user.grade if user else "—"
-    nick = user.nickname if user else "—"
+    profile = await user_repository.get_profile_fields(query.from_user.id)
+    grade = profile.grade or "—"
+    nick = profile.nickname or "—"
     await bot.reply(
         query,
         ui_copy.main_menu_text(nick or "—", grade or "—"),

@@ -59,7 +59,8 @@ async def _render_start(bot: Client, message: Message | CallbackQuery, user_id: 
         )
         return
 
-    text = ui_copy.main_menu_text(user.nickname or "—", user.grade or "—")
+    profile = await user_repository.get_profile_fields(user_id)
+    text = ui_copy.main_menu_text(profile.nickname or "—", profile.grade or "—")
     kb = keyboard_utils.main_menu()
     if await admin_panel_service.is_admin(user_id):
         rows = list(kb.inline_keyboard)

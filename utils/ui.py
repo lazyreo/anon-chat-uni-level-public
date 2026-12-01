@@ -14,12 +14,11 @@ class UiCopy:
     def welcome_verify_text() -> str:
         return (
             "👋 **Welcome!**\n\n"
-            "We're glad you're here. Meet classmates anonymously, "
-            "with school email verification.\n\n"
+            "Welcome to the SMU Match Bot—to match with others in the same/different faculty!\n\n"
+            "You can choose to match with batchmates, seniors or juniors, whether you want to meet new ppl, get academic advice, find study buddies or just have a quick convo! :D\n\n"
             "✉️ **Verify your email**\n"
             "Send your school address in chat.\n"
             "Example: `you@yourschool.edu`\n\n"
-            "> Only approved school domains are accepted."
         )
 
     @staticmethod

@@ -75,15 +75,14 @@ async def chat_next(bot: Client, query: CallbackQuery):
 
     matched, new_chat_id, partner = await match_service.join_queue(user_id)
     if matched and partner:
-        me = await user_repository.get_user_by_user_id(user_id)
         await bot.reply(
             query,
-            match_service.match_intro_text(partner),
+            await match_service.match_intro_text(partner.id),
             reply_markup=keyboard_utils.chat_controls(),
         )
         await bot.send_message(
             partner.id,
-            match_service.match_intro_text(me),
+            await match_service.match_intro_text(user_id),
             reply_markup=keyboard_utils.chat_controls(),
         )
         await query.answer("New match ✨")

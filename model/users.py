@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import BigInteger, Boolean, DateTime, String, Text
+from sqlalchemy import BigInteger, Boolean, DateTime, String
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.sql import func
 
@@ -18,9 +18,6 @@ class User(Base):
     email: Mapped[Optional[str]] = mapped_column(String, nullable=True, unique=True)
     banned: Mapped[bool] = mapped_column(Boolean, default=False)
     verified: Mapped[bool] = mapped_column(Boolean, default=False)
-    nickname: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
-    grade: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
-    interests: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     state: Mapped[str] = mapped_column(
         String(32), default=UserState.none.value, nullable=False
     )

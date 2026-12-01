@@ -131,7 +131,7 @@ class UserRepository:
     async def clear_account_session(
         self, user_id: int, session: AsyncSession = None
     ) -> None:
-        """Log out: unlink email; keep profile fields for the same Telegram account."""
+        """Log out: unlink email; profile stays on the school email record."""
         await session.execute(
             update(User)
             .where(User.id == user_id)
@@ -150,16 +150,20 @@ class UserRepository:
     async def mark_verified(
         self, user_id: int, email: str, session: AsyncSession = None
     ) -> None:
+        from repository.email_profile import email_profile_repository
+
+        normalized = email.lower()
         await session.execute(
             update(User)
             .where(User.id == user_id)
             .values(
-                email=email.lower(),
+                email=normalized,
                 verified=True,
                 state=UserState.none.value,
             )
         )
         await session.commit()
+        await email_profile_repository.ensure_exists(normalized)
 
     @with_session
     async def update_profile(
@@ -170,27 +174,33 @@ class UserRepository:
         interests: str | None = None,
         session: AsyncSession = None,
     ) -> None:
-        values = {}
-        if nickname is not None:
-            values["nickname"] = nickname[:64]
-        if grade is not None:
-            values["grade"] = grade[:32]
-        if interests is not None:
-            values["interests"] = interests
-        if values:
-            await session.execute(
-                update(User).where(User.id == user_id).values(**values)
-            )
-            await session.commit()
+        from repository.email_profile import email_profile_repository
+
+        user = await self.get_user_by_user_id(user_id, session=session)
+        if not user or not user.email:
+            return
+        await email_profile_repository.update_fields(
+            user.email,
+            nickname=nickname,
+            grade=grade,
+            interests=interests,
+        )
 
     @with_session
     async def profile_complete(
         self, user_id: int, session: AsyncSession = None
     ) -> bool:
-        user = await self.get_user_by_user_id(user_id, session=session)
-        if not user:
-            return False
-        return bool(user.nickname and user.grade and user.interests)
+        from repository.email_profile import email_profile_repository
+
+        return await email_profile_repository.profile_complete_for_user(
+            user_id, session=session
+        )
+
+    @with_session
+    async def get_profile_fields(self, user_id: int, session: AsyncSession = None):
+        from repository.email_profile import email_profile_repository
+
+        return await email_profile_repository.fields_for_user(user_id, session=session)
 
     @with_session
     async def set_queue(
