@@ -113,7 +113,7 @@ async def chat_block(bot: Client, query: CallbackQuery):
             "You will not match this person again."
         ),
         reply_markup=keyboard_utils.main_menu(),
-    )
+    )   
     await bot.send_message(
         partner_id,
         (
@@ -137,6 +137,10 @@ async def chat_report(bot: Client, query: CallbackQuery):
         (
             "📩 **Report**\n\n"
             "Send the reason in chat.\n\n"
+            "__Note: Users who abuse the platform will__"
+            "__be banned permanently. Advertising__"
+            "__is also not allowed!__\n__Feel free to__"
+            "__contact @perchxn if you need any assistance!__"
             "> Tap **↩️ Cancel report** to go back."
         ),
         reply_markup=keyboard_utils.report_prompt(),

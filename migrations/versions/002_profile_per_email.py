@@ -10,6 +10,8 @@ from typing import Sequence, Union
 import sqlalchemy as sa
 from alembic import op
 
+from migrations.util import column_exists, table_exists
+
 revision: str = "002_profile_per_email"
 down_revision: Union[str, Sequence[str], None] = "001_school_chat"
 branch_labels: Union[str, Sequence[str], None] = None
@@ -17,28 +19,41 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    op.create_table(
-        "email_profiles",
-        sa.Column("email", sa.String(255), nullable=False),
-        sa.Column("nickname", sa.String(64), nullable=True),
-        sa.Column("grade", sa.String(32), nullable=True),
-        sa.Column("interests", sa.Text(), nullable=True),
-        sa.Column("created_at", sa.DateTime(), server_default=sa.text("now()"), nullable=True),
-        sa.Column("updated_at", sa.DateTime(), server_default=sa.text("now()"), nullable=True),
-        sa.PrimaryKeyConstraint("email"),
-    )
-    op.execute(
-        """
-        INSERT INTO email_profiles (email, nickname, grade, interests, created_at)
-        SELECT LOWER(email), nickname, grade, interests, created_at
-        FROM users
-        WHERE email IS NOT NULL
-        ON CONFLICT (email) DO NOTHING
-        """
-    )
-    op.drop_column("users", "nickname")
-    op.drop_column("users", "grade")
-    op.drop_column("users", "interests")
+    if not table_exists("email_profiles"):
+        op.create_table(
+            "email_profiles",
+            sa.Column("email", sa.String(255), nullable=False),
+            sa.Column("nickname", sa.String(64), nullable=True),
+            sa.Column("grade", sa.String(32), nullable=True),
+            sa.Column("interests", sa.Text(), nullable=True),
+            sa.Column(
+                "created_at",
+                sa.DateTime(),
+                server_default=sa.text("now()"),
+                nullable=True,
+            ),
+            sa.Column(
+                "updated_at",
+                sa.DateTime(),
+                server_default=sa.text("now()"),
+                nullable=True,
+            ),
+            sa.PrimaryKeyConstraint("email"),
+        )
+
+    if column_exists("users", "nickname"):
+        op.execute(
+            """
+            INSERT INTO email_profiles (email, nickname, grade, interests, created_at)
+            SELECT LOWER(email), nickname, grade, interests, created_at
+            FROM users
+            WHERE email IS NOT NULL
+            ON CONFLICT (email) DO NOTHING
+            """
+        )
+        op.drop_column("users", "nickname")
+        op.drop_column("users", "grade")
+        op.drop_column("users", "interests")
 
 
 def downgrade() -> None:

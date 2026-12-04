@@ -14,8 +14,10 @@ class UiCopy:
     def welcome_verify_text() -> str:
         return (
             "👋 **Welcome!**\n\n"
-            "Welcome to the SMU Match Bot—to match with others in the same/different faculty!\n\n"
-            "You can choose to match with batchmates, seniors or juniors, whether you want to meet new ppl, get academic advice, find study buddies or just have a quick convo! :D\n\n"
+            "Whether you're here just to know "
+            "your cohort mates, find a study buddy, make new friends or have a listening ear, "
+            "this is the chat bot for you. While conversations are anonymous, you're more than "
+            "welcome to exchange contacts after a quick chat (do stay safe though)!\n\n"
             "✉️ **Verify your email**\n"
             "Send your school address in chat.\n"
             "Example: `you@yourschool.edu`\n\n"
@@ -25,8 +27,8 @@ class UiCopy:
     def searching_text() -> str:
         return (
             "🔍 **Searching…**\n\n"
-            "Looking for a classmate.\n\n"
-            "> You'll get a new message when someone joins."
+            "Looking for another student to match you with... Hold on!\n\n"
+            "> This may take a while! Keep your notifications on!"
         )
 
     @staticmethod
@@ -34,13 +36,14 @@ class UiCopy:
         return (
             "✨ **Matched!**\n\n"
             f"{profile_card}\n\n"
-            "> Chat below. Controls stay on this message."
+            "> You have been matched, have fun!"
         )
 
     @staticmethod
-    def chat_ended_text() -> str:
+    def chat_ended_text(    ) -> str:
         return (
-            "👋 **Chat ended**\n\n"
+            "👋 **Chat ended**\n\n" 
+            "I hope you enjoyed it :)"
             "You can start a new match anytime.\n\n"
             "> Tap **🔍 Find a friend** below."
         )
