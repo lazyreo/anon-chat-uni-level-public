@@ -1,6 +1,7 @@
 from pyrogram import filters
 from pyrogram.client import Client
 from pyrogram.types import CallbackQuery, Message
+from pyrogram.types.messages_and_media import LinkPreviewOptions
 
 from utils import keyboard_utils
 
@@ -20,6 +21,6 @@ async def help(bot: Client, message: Message | CallbackQuery):
     await bot.reply(
         message,
         text=text,
-        disable_web_page_preview=True,
+        link_preview_options=LinkPreviewOptions(is_disabled=True),
         reply_markup=keyboard_utils.help_menu(),
     )
