@@ -41,13 +41,7 @@ async def on_state_message(bot: Client, message: Message):
             )
             raise StopPropagation
         except DomainNotAllowedError:
-            await message.reply(
-                (
-                    "⚠️ **Domain not allowed**\n\n"
-                    "Use your school email address.\n\n"
-                    "> Ask an admin if your school is missing."
-                ),
-            )
+            await message.reply(ui_copy.domain_not_allowed_text())
             raise StopPropagation
         except EmailAlreadyLinkedError:
             await message.reply(
@@ -70,12 +64,7 @@ async def on_state_message(bot: Client, message: Message):
             raise StopPropagation
 
         await message.reply(
-            (
-                f"📬 **Check your inbox**\n\n"
-                f"We sent a code to `{email}`.\n\n"
-                "Send the **6-digit code** here (tap to copy from your email).\n\n"
-                "> Didn't get it? Tap **🔄 Resend code**."
-            ),
+            ui_copy.verify_inbox_text(email),
             reply_markup=keyboard_utils.verify_code(),
         )
         raise StopPropagation
@@ -119,22 +108,21 @@ async def on_state_message(bot: Client, message: Message):
             raise StopPropagation
 
         if await profile_service.needs_profile(uid):
-            await user_repository.set_state(uid, UserState.editing_nickname)
-            await message.reply(
-                (
-                    "🎉 **You're verified!**\n\n"
-                    "👤 **Profile nickname**\n"
-                    "Send a nickname for matches.\n\n"
-                    "> Not your legal name — pick something fun."
-                ),
-            )
+            await profile_service.restart_onboarding(uid)
+            await message.reply(ui_copy.verified_nickname_text())
         else:
             profile = await user_repository.get_profile_fields(uid)
+            home = ui_copy.main_menu_text(
+                profile.nickname or "—",
+                profile.gender or "—",
+                profile.grade or "—",
+                profile.school or "—",
+            )
             await message.reply(
                 (
-                    "🎉 **You're verified!**\n\n"
+                    "🎉 **You're in!**\n\n"
                     "Welcome back — your profile is unchanged.\n\n"
-                    f"{ui_copy.main_menu_text(profile.nickname or '—', profile.grade or '—')}"
+                    f"{home}"
                 ),
                 reply_markup=keyboard_utils.main_menu(),
             )
@@ -142,15 +130,12 @@ async def on_state_message(bot: Client, message: Message):
 
     if state == UserState.editing_nickname.value:
         profile = await user_repository.get_profile_fields(uid)
-        onboarding = not (profile.grade and profile.interests)
+        onboarding = profile.interests is None
         await profile_service.save_nickname(uid, message.text, advance=onboarding)
         if onboarding:
             await message.reply(
-                (
-                    "📚 **Profile grade**\n\n"
-                    "Send your grade or year.\n\n"
-                    "> e.g. Year 10, Junior, Class of 2027"
-                ),
+                ui_copy.gender_prompt_text(),
+                reply_markup=keyboard_utils.gender_picker(),
             )
         else:
             await message.reply(
@@ -159,23 +144,31 @@ async def on_state_message(bot: Client, message: Message):
             )
         raise StopPropagation
 
+    if state == UserState.editing_gender.value:
+        await message.reply(
+            ui_copy.gender_prompt_text(),
+            reply_markup=keyboard_utils.gender_picker(
+                extra_rows=keyboard_utils.profile_back_row()
+            ),
+        )
+        raise StopPropagation
+
     if state == UserState.editing_grade.value:
-        profile = await user_repository.get_profile_fields(uid)
-        onboarding = not profile.interests
-        await profile_service.save_grade(uid, message.text, advance=onboarding)
-        if onboarding:
-            await message.reply(
-                (
-                    "✨ **Profile interests**\n\n"
-                    "Send a few interests, comma-separated.\n\n"
-                    "> e.g. football, maths, K-pop"
-                ),
-            )
-        else:
-            await message.reply(
-                "✅ **Grade updated**",
-                reply_markup=keyboard_utils.profile_menu(),
-            )
+        await message.reply(
+            ui_copy.year_prompt_text(),
+            reply_markup=keyboard_utils.year_picker(
+                extra_rows=keyboard_utils.profile_back_row()
+            ),
+        )
+        raise StopPropagation
+
+    if state == UserState.editing_school.value:
+        await message.reply(
+            ui_copy.school_prompt_text(),
+            reply_markup=keyboard_utils.school_picker(
+                extra_rows=keyboard_utils.profile_back_row()
+            ),
+        )
         raise StopPropagation
 
     if state == UserState.editing_interests.value:
@@ -221,7 +214,7 @@ async def on_state_message(bot: Client, message: Message):
         raise StopPropagation
 
     if state == UserState.admin_add_domain.value:
-        if not await admin_panel_service.is_admin(uid):
+        if not admin_panel_service.is_owner(uid):
             return
         domain = email_utils.normalize(message.text).replace("@", "")
         if not domain or " " in domain:
@@ -240,7 +233,7 @@ async def on_state_message(bot: Client, message: Message):
         raise StopPropagation
 
     if state == UserState.admin_remove_domain.value:
-        if not await admin_panel_service.is_admin(uid):
+        if not admin_panel_service.is_owner(uid):
             return
         domain = email_utils.normalize(message.text).replace("@", "")
         removed = await school_domain_repository.remove_domain(domain)

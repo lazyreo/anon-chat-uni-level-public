@@ -50,6 +50,13 @@ class VerificationService:
         """Return a random 6-digit code."""
         return "".join(random.choices(string.digits, k=6))
 
+    async def is_allowed_school_email(self, email: str) -> bool:
+        """True when the email domain is on the school allowlist."""
+        domain = email_utils.domain_from_email(email)
+        if not domain:
+            return False
+        return await school_domain_repository.domain_exists(domain)
+
     async def start_email_flow(self, user_id: int, email: str) -> str:
         """Validate email and send verification code."""
         if await bot_settings_repository.registrations_paused():

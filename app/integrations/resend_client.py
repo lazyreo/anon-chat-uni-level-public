@@ -4,6 +4,7 @@ from typing import Any
 from loguru import logger
 
 from app import configs
+from utils.ui import ui_copy
 
 
 def _resend_message_id(result: Any) -> str | None:
@@ -16,51 +17,11 @@ def _resend_message_id(result: Any) -> str | None:
 
 def _verification_email_bodies(code: str, expiry_minutes: int) -> tuple[str, str, str]:
     """Plain text, HTML, and subject for the verification email."""
-    subject = "Your school chat verification code"
-
-    text = (
-        ""
+    return (
+        ui_copy.verification_email_subject(),
+        ui_copy.verification_email_text(code, expiry_minutes),
+        ui_copy.verification_email_html(code, expiry_minutes),
     )
-
-    html = f"""\
-<p>👋 <strong>You're almost ready to meet your people!</strong></p>
-
-<p>Thanks for joining <strong>School Chat</strong>!</p>
-
-<p>
-  Whether you're looking to connect with batchmates, meet seniors and juniors,
-  find study buddies, get academic advice, or simply have a conversation,
-  you're just one step away.
-</p>
-
-<p>✉️ <strong>Verify your school email</strong></p>
-
-<p>
-  Copy the verification code below and send it to the
-  <strong>School Chat Telegram bot</strong> to verify your school email
-  and unlock matching.
-</p>
-
-<div style="background:#f4f4f5;padding:20px 24px;border-radius:12px;text-align:center;margin:24px 0;">
-  <p style="margin:0 0 10px;font-size:14px;color:#71717a;">
-    Your verification code
-  </p>
-  <p style="margin:0;font-size:34px;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:8px;font-weight:700;color:#18181b;user-select:all;-webkit-user-select:all;">
-    {code}
-  </p>
-</div>
-
-<p style="color:#71717a;font-size:14px;">
-  ⏱️ This code expires in <strong>{expiry_minutes} minutes</strong>.
-</p>
-
-
-<p style="color:#a1a1aa;font-size:13px;">
-  Didn't request this verification? You can safely ignore this email.
-</p>
-"""
-
-    return subject, text, html
 
 
 class ResendClient:

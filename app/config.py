@@ -21,7 +21,7 @@ class ConfigSettings(BaseSettings):
     LOG_CHANNEL: int
     LOG_LEVEL: str = "INFO"
     ENV: Literal["dev", "prod"] = "dev"
-    BASE_DOMAIN: str = "example.com"
+    BASE_DOMAIN: str = "smu.edu.sg"
     REDIRECT_PORT: int = 8000
     RESEND_API_KEY: str = ""
     RESEND_FROM: str = ""

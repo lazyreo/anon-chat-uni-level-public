@@ -10,11 +10,19 @@ from model import EmailProfile, User
 
 class ProfileFields(NamedTuple):
     nickname: str | None
+    gender: str | None
     grade: str | None
+    school: str | None
     interests: str | None
 
     def complete(self) -> bool:
-        return bool(self.nickname and self.grade and self.interests)
+        return bool(
+            self.nickname
+            and self.gender
+            and self.grade
+            and self.school
+            and self.interests
+        )
 
 
 class EmailProfileRepository:
@@ -43,7 +51,9 @@ class EmailProfileRepository:
         email: str,
         *,
         nickname: str | None = None,
+        gender: str | None = None,
         grade: str | None = None,
+        school: str | None = None,
         interests: str | None = None,
         session: AsyncSession = None,
     ) -> None:
@@ -57,8 +67,12 @@ class EmailProfileRepository:
         values: dict = {}
         if nickname is not None:
             values["nickname"] = nickname[:64]
+        if gender is not None:
+            values["gender"] = gender[:32]
         if grade is not None:
             values["grade"] = grade[:32]
+        if school is not None:
+            values["school"] = school[:32]
         if interests is not None:
             values["interests"] = interests
         if not values:
@@ -73,20 +87,43 @@ class EmailProfileRepository:
         await session.commit()
 
     @with_session
+    async def reset_fields(self, email: str, session: AsyncSession = None) -> None:
+        """Clear all match profile fields (re-onboarding)."""
+        result = await session.execute(
+            select(EmailProfile).where(EmailProfile.email == email.lower())
+        )
+        row = result.scalar_one_or_none()
+        if not row:
+            await self.ensure_exists(email, session=session)
+            return
+        row.nickname = None
+        row.gender = None
+        row.grade = None
+        row.school = None
+        row.interests = None
+        await session.commit()
+
+    @with_session
     async def fields_for_user(
         self, user_id: int, session: AsyncSession = None
     ) -> ProfileFields:
         result = await session.execute(select(User).where(User.id == user_id))
         user = result.scalar_one_or_none()
         if not user or not user.email:
-            return ProfileFields(None, None, None)
+            return ProfileFields(None, None, None, None, None)
         ep_result = await session.execute(
             select(EmailProfile).where(EmailProfile.email == user.email.lower())
         )
         profile = ep_result.scalar_one_or_none()
         if not profile:
-            return ProfileFields(None, None, None)
-        return ProfileFields(profile.nickname, profile.grade, profile.interests)
+            return ProfileFields(None, None, None, None, None)
+        return ProfileFields(
+            profile.nickname,
+            profile.gender,
+            profile.grade,
+            profile.school,
+            profile.interests,
+        )
 
     @with_session
     async def profile_complete_for_user(

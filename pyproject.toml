@@ -3,7 +3,7 @@ name = "anon-chat-uni-level"
 version = "0.1.0"
 description = "School anonymous chat Telegram bot"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.18.4",
     "asyncpg>=0.31.0",
@@ -12,7 +12,7 @@ dependencies = [
     "pydantic-settings>=2.12.0",
     "resend>=2.55.0",
     "sqlalchemy>=2.0.51",
-    "tgcrypto==1.2.3",
+    "tgcrypto>=1.2.5",
     "uvloop>=0.23.0; platform_system != 'Windows'",
 ]
 

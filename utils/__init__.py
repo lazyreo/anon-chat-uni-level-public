@@ -1,9 +1,6 @@
 from .ask import (
     ask,
 )
-from .common import (
-    suppress_send_errors,
-)
 from .decorators import (
     check_admin,
 )
@@ -34,6 +31,5 @@ __all__ = [
     "email_utils",
     "keyboard_utils",
     "profile_utils",
-    "suppress_send_errors",
     "ui_copy",
 ]

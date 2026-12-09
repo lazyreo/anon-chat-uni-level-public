@@ -1,5 +1,30 @@
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
+GENDER_OPTIONS = (
+    "Male",
+    "Female",
+    "Non-binary",
+    "Other",
+    "Prefer not to say",
+)
+YEAR_OPTIONS = ("Year 1", "Year 2", "Year 3", "Year 4", "Postgrad")
+SCHOOL_OPTIONS = ("LKCSB", "SOA", "SOE", "SCIS", "SOSS", "YPHSL", "CIS")
+
+
+def _option_rows(prefix: str, options: tuple[str, ...], per_row: int = 2):
+    rows: list[list[InlineKeyboardButton]] = []
+    row: list[InlineKeyboardButton] = []
+    for i, label in enumerate(options):
+        row.append(
+            InlineKeyboardButton(label, callback_data=f"{prefix}:{i}")
+        )
+        if len(row) >= per_row:
+            rows.append(row)
+            row = []
+    if row:
+        rows.append(row)
+    return rows
+
 
 class KeyboardUtils:
     """Inline keyboards for main flows."""
@@ -24,7 +49,11 @@ class KeyboardUtils:
             [
                 [
                     InlineKeyboardButton("✏️ Nickname", callback_data="profile_nick"),
-                    InlineKeyboardButton("📚 Grade", callback_data="profile_grade"),
+                    InlineKeyboardButton("🙋 Gender", callback_data="profile_gender"),
+                ],
+                [
+                    InlineKeyboardButton("📚 Year", callback_data="profile_grade"),
+                    InlineKeyboardButton("🏛️ School", callback_data="profile_school"),
                 ],
                 [
                     InlineKeyboardButton(
@@ -106,12 +135,22 @@ class KeyboardUtils:
         )
 
     @staticmethod
-    def admin_dashboard(registrations_paused: bool) -> InlineKeyboardMarkup:
+    def admin_dashboard(
+        registrations_paused: bool, *, owner: bool = False
+    ) -> InlineKeyboardMarkup:
         """Admin home: stats + navigation."""
         reg_btn = (
             "▶️ Resume registrations"
             if registrations_paused
             else "⏸️ Pause registrations"
+        )
+        row_domains = []
+        if owner:
+            row_domains.append(
+                InlineKeyboardButton("🏫 Domains", callback_data="admin_domains")
+            )
+        row_domains.append(
+            InlineKeyboardButton(reg_btn, callback_data="admin_reg_toggle")
         )
         return InlineKeyboardMarkup(
             [
@@ -119,13 +158,35 @@ class KeyboardUtils:
                     InlineKeyboardButton("📋 Reports", callback_data="admin_reports:0"),
                     InlineKeyboardButton("👥 Users & ban", callback_data="admin_users"),
                 ],
-                [
-                    InlineKeyboardButton("🏫 Domains", callback_data="admin_domains"),
-                    InlineKeyboardButton(reg_btn, callback_data="admin_reg_toggle"),
-                ],
+                row_domains,
                 [InlineKeyboardButton("🔄 Refresh", callback_data="admin_refresh")],
             ]
         )
+
+    @staticmethod
+    def gender_picker(*, extra_rows: list[list[InlineKeyboardButton]] | None = None):
+        rows = _option_rows("pick_g", GENDER_OPTIONS, per_row=2)
+        if extra_rows:
+            rows.extend(extra_rows)
+        return InlineKeyboardMarkup(rows)
+
+    @staticmethod
+    def year_picker(*, extra_rows: list[list[InlineKeyboardButton]] | None = None):
+        rows = _option_rows("pick_y", YEAR_OPTIONS, per_row=3)
+        if extra_rows:
+            rows.extend(extra_rows)
+        return InlineKeyboardMarkup(rows)
+
+    @staticmethod
+    def school_picker(*, extra_rows: list[list[InlineKeyboardButton]] | None = None):
+        rows = _option_rows("pick_s", SCHOOL_OPTIONS, per_row=3)
+        if extra_rows:
+            rows.extend(extra_rows)
+        return InlineKeyboardMarkup(rows)
+
+    @staticmethod
+    def profile_back_row() -> list[list[InlineKeyboardButton]]:
+        return [[InlineKeyboardButton("◀️ Profile", callback_data="profile_view")]]
 
     @staticmethod
     def admin_back() -> InlineKeyboardMarkup:

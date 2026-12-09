@@ -10,6 +10,7 @@ import pyrogram as pg
 from loguru import logger
 
 from app import Context, configs, init_db
+from repository import school_domain_repository
 from service import add_admin, add_user, log_service, set_commands
 
 
@@ -17,6 +18,7 @@ from service import add_admin, add_user, log_service, set_commands
 async def on_start(client: pg.client.Client, *args, **kwargs):
     logger.info("Starting bot...")
     await init_db()
+    await school_domain_repository.ensure_domain(configs.BASE_DOMAIN)
     await add_admin(configs.OWNER_ID)
 
     for admin_id in configs.admin_id_list:

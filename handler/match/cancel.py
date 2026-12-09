@@ -12,10 +12,13 @@ async def match_cancel(bot: Client, query: CallbackQuery):
     await match_service.leave_queue(query.from_user.id)
     await query.answer("Search cancelled")
     profile = await user_repository.get_profile_fields(query.from_user.id)
-    grade = profile.grade or "—"
-    nick = profile.nickname or "—"
     await bot.reply(
         query,
-        ui_copy.main_menu_text(nick or "—", grade or "—"),
+        ui_copy.main_menu_text(
+            profile.nickname or "—",
+            profile.gender or "—",
+            profile.grade or "—",
+            profile.school or "—",
+        ),
         reply_markup=keyboard_utils.main_menu(),
     )

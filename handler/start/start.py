@@ -9,8 +9,24 @@ from pyrogram.types import (
 
 from model.enums import UserState
 from repository import bot_settings_repository, user_repository
-from service import admin_panel_service, profile_service
+from service import account_service, admin_panel_service, profile_service, verification_service
 from utils import keyboard_utils, ui_copy
+
+
+async def _begin_email_signup(bot: Client, message: Message | CallbackQuery, user_id: int):
+    paused = await bot_settings_repository.registrations_paused()
+    if paused:
+        await bot.reply(
+            message,
+            (
+                "⏸️ **Signups paused**\n\n"
+                "New registrations are closed.\n\n"
+                "> Try again later."
+            ),
+        )
+        return
+    await user_repository.set_state(user_id, UserState.awaiting_email)
+    await bot.reply(message, ui_copy.welcome_verify_text())
 
 
 async def _render_start(bot: Client, message: Message | CallbackQuery, user_id: int):
@@ -31,36 +47,29 @@ async def _render_start(bot: Client, message: Message | CallbackQuery, user_id: 
         )
         return
 
-    if not user.verified:
-        paused = await bot_settings_repository.registrations_paused()
-        if paused:
-            await bot.reply(
-                message,
-                (
-                    "⏸️ **Signups paused**\n\n"
-                    "New registrations are closed.\n\n"
-                    "> Try again later."
-                ),
-            )
+    if user.verified and user.email:
+        if not await verification_service.is_allowed_school_email(user.email):
+            await account_service.logout(user_id)
+            await user_repository.set_state(user_id, UserState.awaiting_email)
+            await bot.reply(message, ui_copy.domain_revoked_verify_text())
             return
-        await user_repository.set_state(user_id, UserState.awaiting_email)
-        await bot.reply(message, ui_copy.welcome_verify_text())
+
+    if not user.verified:
+        await _begin_email_signup(bot, message, user_id)
         return
 
     if await profile_service.needs_profile(user_id):
-        await user_repository.set_state(user_id, UserState.editing_nickname)
-        await bot.reply(
-            message,
-            (
-                "👤 **Your profile**\n\n"
-                "Send a **nickname** for matches.\n\n"
-                "> Use a nickname, not your legal name."
-            ),
-        )
+        await profile_service.restart_onboarding(user_id)
+        await bot.reply(message, ui_copy.verified_nickname_text())
         return
 
     profile = await user_repository.get_profile_fields(user_id)
-    text = ui_copy.main_menu_text(profile.nickname or "—", profile.grade or "—")
+    text = ui_copy.main_menu_text(
+        profile.nickname or "—",
+        profile.gender or "—",
+        profile.grade or "—",
+        profile.school or "—",
+    )
     kb = keyboard_utils.main_menu()
     if await admin_panel_service.is_admin(user_id):
         rows = list(kb.inline_keyboard)

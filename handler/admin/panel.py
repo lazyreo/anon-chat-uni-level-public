@@ -14,10 +14,11 @@ async def _render_admin(bot: Client, message: Message | CallbackQuery):
     await user_repository.set_state(uid, UserState.none)
     paused = await bot_settings_repository.registrations_paused()
     text = await admin_panel_service.dashboard_text()
+    owner = admin_panel_service.is_owner(uid)
     await bot.reply(
         message,
         text,
-        reply_markup=keyboard_utils.admin_dashboard(paused),
+        reply_markup=keyboard_utils.admin_dashboard(paused, owner=owner),
     )
 
 

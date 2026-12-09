@@ -170,7 +170,9 @@ class UserRepository:
         self,
         user_id: int,
         nickname: str | None = None,
+        gender: str | None = None,
         grade: str | None = None,
+        school: str | None = None,
         interests: str | None = None,
         session: AsyncSession = None,
     ) -> None:
@@ -182,7 +184,9 @@ class UserRepository:
         await email_profile_repository.update_fields(
             user.email,
             nickname=nickname,
+            gender=gender,
             grade=grade,
+            school=school,
             interests=interests,
         )
 

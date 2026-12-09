@@ -8,11 +8,15 @@ class ProfileUtils:
     def format_card(fields: ProfileFields) -> str:
         """Short anonymous profile shown on match."""
         nickname = fields.nickname or "Student"
+        gender = fields.gender or "—"
         grade = fields.grade or "—"
+        school = fields.school or "—"
         interests = fields.interests or "—"
         return (
             f"👤 **{nickname}**\n"
-            f"📚 Grade: {grade}\n"
+            f"🙋 Gender: {gender}\n"
+            f"📚 Year: {grade}\n"
+            f"🏛️ School: {school}\n"
             f"✨ Interests: {interests}"
         )
 

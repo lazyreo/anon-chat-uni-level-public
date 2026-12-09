@@ -1,5 +1,5 @@
 # ---- builder ----
-FROM ghcr.io/astral-sh/uv:python3.11-bookworm-slim AS builder
+FROM ghcr.io/astral-sh/uv:python3.14-bookworm-slim AS builder
 
 # tgcrypto builds a C extension; slim images ship without a compiler.
 RUN apt-get update && \
@@ -11,7 +11,7 @@ WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never \
-    UV_PYTHON=3.11
+    UV_PYTHON=3.14
 
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
@@ -20,7 +20,7 @@ COPY . .
 RUN uv sync --frozen --no-dev
 
 # ---- runtime ----
-FROM python:3.11-slim AS runtime
+FROM python:3.14-slim AS runtime
 
 WORKDIR /app
 

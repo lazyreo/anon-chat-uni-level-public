@@ -24,7 +24,7 @@ Copy `.env.example` to `.env` and set:
 | `LOG_CHANNEL` | Channel/supergroup id for logs |
 | `DATABASE__URL` | Postgres async URL (`postgresql+asyncpg://...`) |
 | `RESEND_API_KEY` | [Resend](https://resend.com) API key |
-| `RESEND_FROM` | Verified sender, e.g. `School Chat <verify@mail.yourschool.edu>` |
+| `RESEND_FROM` | Verified sender, e.g. `SMUyap <verify@mail.yourdomain.com>` |
 | `VERIFICATION_*` | Optional code expiry, cooldown, max attempts |
 
 ### Resend setup
@@ -35,6 +35,8 @@ Copy `.env.example` to `.env` and set:
 4. Add allowed **school email domains** in the bot admin panel (e.g. `yourschool.edu`), not the Resend domain.
 
 ## Run locally
+
+Requires **Python 3.12+** (recommended: **3.14**, pinned in `.python-version`). Install [uv](https://docs.astral.sh/uv/) and run:
 
 ```bash
 uv sync

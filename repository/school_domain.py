@@ -1,4 +1,5 @@
 from sqlalchemy import delete, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import with_session
@@ -33,6 +34,18 @@ class SchoolDomainRepository:
         )
         await session.commit()
         return result.rowcount > 0
+
+    @with_session
+    @with_session
+    async def ensure_domain(self, domain: str, session: AsyncSession = None) -> None:
+        """Add domain to allowlist if missing."""
+        stmt = (
+            pg_insert(SchoolDomain)
+            .values(domain=domain.lower())
+            .on_conflict_do_nothing(index_elements=["domain"])
+        )
+        await session.execute(stmt)
+        await session.commit()
 
     @with_session
     async def domain_exists(self, domain: str, session: AsyncSession = None) -> bool:

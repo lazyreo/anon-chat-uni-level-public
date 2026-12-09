@@ -17,6 +17,12 @@ class AdminPanelService:
             return True
         return await admin_repository.get_admin_by_user_id(user_id) is not None
 
+    def is_owner(self, user_id: int) -> bool:
+        """Bot owner only (domain allowlist management)."""
+        from app import configs
+
+        return user_id == configs.OWNER_ID
+
     async def toggle_registrations(self) -> bool:
         """Flip pause flag; returns new paused state."""
         paused = await bot_settings_repository.registrations_paused()

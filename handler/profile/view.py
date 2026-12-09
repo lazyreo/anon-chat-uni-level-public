@@ -15,8 +15,10 @@ async def profile_view(bot: Client, query: CallbackQuery):
     profile = await user_repository.get_profile_fields(query.from_user.id)
     text = (
         "👤 **My profile**\n\n"
-        f"🏷️ Nickname: {profile.nickname or '—'}\n"
-        f"📚 Grade: {profile.grade or '—'}\n"
+        f"👤 Nickname: {profile.nickname or '—'}\n"
+        f"🙋 Gender: {profile.gender or '—'}\n"
+        f"📚 Year: {profile.grade or '—'}\n"
+        f"🏛️ School: {profile.school or '—'}\n"
         f"✨ Interests: {profile.interests or '—'}\n\n"
         "> Tap a field below to edit."
     )

@@ -4,7 +4,7 @@ from pyrogram.types import CallbackQuery
 
 from model.enums import UserState
 from repository import user_repository
-from utils import keyboard_utils
+from utils import keyboard_utils, ui_copy
 
 
 @Client.on_callback_query(filters.regex("^profile_nick$"))
@@ -22,17 +22,42 @@ async def profile_nick(bot: Client, query: CallbackQuery):
     )
 
 
+@Client.on_callback_query(filters.regex("^profile_gender$"))
+async def profile_gender(bot: Client, query: CallbackQuery):
+    await user_repository.set_state(query.from_user.id, UserState.editing_gender)
+    await query.answer()
+    await bot.reply(
+        query,
+        ui_copy.gender_prompt_text(),
+        reply_markup=keyboard_utils.gender_picker(
+            extra_rows=keyboard_utils.profile_back_row()
+        ),
+    )
+
+
 @Client.on_callback_query(filters.regex("^profile_grade$"))
 async def profile_grade(bot: Client, query: CallbackQuery):
     await user_repository.set_state(query.from_user.id, UserState.editing_grade)
     await query.answer()
     await bot.reply(
         query,
-        (
-            "📚 **Edit grade**\n\n"
-            "Send your grade or year in chat."
+        ui_copy.year_prompt_text(),
+        reply_markup=keyboard_utils.year_picker(
+            extra_rows=keyboard_utils.profile_back_row()
         ),
-        reply_markup=keyboard_utils.profile_menu(),
+    )
+
+
+@Client.on_callback_query(filters.regex("^profile_school$"))
+async def profile_school(bot: Client, query: CallbackQuery):
+    await user_repository.set_state(query.from_user.id, UserState.editing_school)
+    await query.answer()
+    await bot.reply(
+        query,
+        ui_copy.school_prompt_text(),
+        reply_markup=keyboard_utils.school_picker(
+            extra_rows=keyboard_utils.profile_back_row()
+        ),
     )
 
 
@@ -42,10 +67,6 @@ async def profile_interests(bot: Client, query: CallbackQuery):
     await query.answer()
     await bot.reply(
         query,
-        (
-            "✨ **Edit interests**\n\n"
-            "Send interests separated by commas.\n\n"
-            "> e.g. art, gaming, science"
-        ),
+        ui_copy.interests_prompt_text(),
         reply_markup=keyboard_utils.profile_menu(),
     )

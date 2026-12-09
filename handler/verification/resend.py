@@ -5,7 +5,7 @@ from pyrogram.types import CallbackQuery
 from app.exceptions import EmailDeliveryError, ResendCooldownError, VerificationExpiredError
 from repository import user_repository
 from service import verification_service
-from utils import keyboard_utils
+from utils import keyboard_utils, ui_copy
 
 
 @Client.on_callback_query(filters.regex("^verify_resend$"))
@@ -34,10 +34,6 @@ async def verify_resend(bot: Client, query: CallbackQuery):
     await query.answer("Code resent ✉️")
     await bot.reply(
         query,
-        (
-            "🔄 **Code resent**\n\n"
-            "Check your inbox and copy the code into chat.\n\n"
-            "> Tap the code in the email to copy it quickly."
-        ),
+        ui_copy.verify_resend_text(),
         reply_markup=keyboard_utils.verify_code(),
     )
